@@ -33,7 +33,7 @@ AG_csesem.html: AG_csesem.rmd ../corHMM.bib
 	Rscript -e 'rmarkdown::render("AG_csesem.rmd")'
 
 upload:
-	scp AG_statssem.html ms.mcmaster.ca:~/public_html/misc
+	scp AG_Jyväskylä.html ms.mcmaster.ca:~/public_html/misc
 
 
 

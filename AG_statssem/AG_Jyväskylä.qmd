@@ -19,7 +19,9 @@ load_pkgs(skip = "tikzDevice")
 zmargin <- theme(panel.spacing = grid::unit(0, "lines"))
 theme_set(theme_bw(base_size=16))
 library(targets)
-knitr::opts_chunk$set(echo = FALSE, dpi = 200, optipng = knitr::hook_optipng)
+knitr::knit_hooks$set(optipng = knitr::hook_optipng)
+knitr::opts_chunk$set(echo = FALSE, dpi = 200, fig.retina = 1,
+                      optipng = "-o2 -quiet")
 options(bitmapType = "cairo")
 library(tidyverse)
 ```
@@ -131,11 +133,11 @@ img {
 
 ## examples
 
-![](pix/fish_examples.png)
+![](pix/fish_examples_small.png)
 
 ## data (607 species total)
 
-![](pix/fish_ag_phylo.png)
+![](pix/fish_ag_phylo_small.png)
 
 ## associated traits
 
@@ -149,7 +151,7 @@ img {
 
 <!-- ![](pix/phylo_plot-1.png) -->
 <!-- <img src = "pix/phylo_plot-1.png" height="500"> -->
-<img src = "pix/bigphylo.png" height="600">
+<img src = "pix/bigphylo_small.png" height="600">
 
 </center>
 
@@ -319,31 +321,39 @@ plot_prune(5)
 * pairwise comparisons are unsatisfying
 * e.g. "the interaction term ($p=0.97$) and the combined effect of sperm competition and the pc × sc interaction ($p=0.07$) are non-significant, all other effects are significant"
 
-## rank by AIC/BIC/etc. ...
+## rank by AIC/BIC
 
 ```{r ictab}
-ag_models <- paste0("ag_model_",
-                    mnames)
+## refitted models (best of native/formula fits, from lrt_refit.R);
+## loading the corHMM namespace registers its logLik() method
+invisible(loadNamespace("corHMM"))
+load("lrt_refit.rda")
 fake_nobs <- 30 ## ?? something weird about targets evaluation:
 dtab <- tibble(
     model = mnames,
-    desc = c("AG ~ PC * SC  (interaction)",
-             "AG ~ PC + SC (additive)",
-             "AG ~ PC",
-             "AG ~ SC",
-             "AG ~ 1 (constant)"))
-atab <- (mget(ag_models)
-    |> setNames(mnames)
-    |> map_dfr(glance, nobs = fake_nobs, .id = "model")
-    |> mutate(negLL = -1*logLik)
-    |> dplyr::select(-logLik)
-    |> mutate(across(c(AIC, BIC, negLL, AICc),  ~ . - min(.)))
-    |> arrange(AICc)
-    |> full_join(dtab, by = "model")
-    |> dplyr::select(desc, df, AICc, AIC, BIC, negLL)
-    |> setNames(c(" ", "df", "ΔAICc", "ΔAIC", "ΔBIC", "ΔnegLL"))
+    desc = c("ag ~ pc * sc  (interaction)",
+             "ag ~ pc + sc (additive)",
+             "ag ~ pc",
+             "ag ~ sc",
+             "ag ~ 1 (constant)"))
+## glance.corhmm() is in ../R/utils.R
+atab <- (fits_best[mnames]
+  |> map_dfr(broom::glance, nobs = fake_nobs, .id = "model")
+  |> mutate(negLL = -1*logLik)
+  |> dplyr::select(-logLik)
+  |> mutate(across(c(AIC, BIC, negLL, AICc),  ~ . - min(.)))
+  |> arrange(AICc)
+  |> full_join(dtab, by = "model")
+  ## skip negLL
+  |> dplyr::select(desc, df, AICc, AIC, BIC)
+  |> setNames(c(" ", "df", "ΔAICc", "ΔAIC", "ΔBIC"))
+  ## one decimal place; bold red for the best (0.0) value(s) in each column
+  |> mutate(across(starts_with("Δ"), \(x) {
+    s <- sprintf("%.1f", x)
+    ifelse(s == "0.0", '[**0.0**]{style="color: red;"}', s)
+  }))
 )
-knitr::kable(atab, digits=2)
+knitr::kable(atab, align = "lrrrrr")
 ```
 
 ## BayesTraits
@@ -501,7 +511,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 
 ## pairs plots example
 
-![](pix/mcmc_pairs_tb.png)
+![](pix/mcmc_pairs_tb_small.png)
 
 ## results
 
@@ -635,7 +645,7 @@ knitr::include_graphics("sensitivity-crop.png")
 	
 ## original MLE vs autodiff (RTMB)
 
-```{r comp-compare, message = FALSE}
+```{r comp-compare, message = FALSE, dpi = 120}
 dd <- readRDS("trait3_subtree.rds")
 if (!is.data.frame(dd)) dd <- as.data.frame(t(dd))
 dd$ldiff <- dd$RTMB_loglik - dd$orig_loglik
@@ -700,7 +710,7 @@ https://github.com/eckert/accessoryglands
 
 ```{r qrcode, out.width = "90%"}
 library("qrcode")
-plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_statssem.html"))
+plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_Jyväskylä`.html"))
 ```
 
 ## tree block construction
