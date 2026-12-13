@@ -176,7 +176,7 @@ dimnames(tt2) <- list(c("care known", "care unknown"),
                       c("spawning known", "spawning unknown"))
 ```
 
-* `r sum(tabs[,,1])` species in consensus tree (complete genetic data); `r sum(tabs[,,2])` in "tree block" (imputations, @@raboskyinverse2018)
+* `r sum(tabs[,,1])` species in consensus tree (complete genetic data); `r sum(tabs[,,2])` in "tree block" (imputations, @rabosky_inverse_2018)
 
 ```{r missdata-2}
 pander::pander(tt2)
@@ -187,7 +187,7 @@ pander::pander(tt2)
 
 ## modeling correlated evolution
 
-* model the influence of a trait on the *rate of change* of another trait [@pagelDetecting1997]
+* model the influence of a trait on the *rate of change* of another trait [@pagelDetecting1994]
    * is the rate of gain/loss of AGs (in)dependent of whether a species (lineage) has group vs pair spawning, or male parental care?
 * likelihood ratio tests for (in)equality of rates
 
@@ -706,7 +706,7 @@ plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_statssem.html"))
 
 ## tree block construction
 
-From @raboskyinverse2018:
+From @rabosky_inverse_2018:
 
 >  For each of the unsampled species of ray-finned fish, we assigned the most restrictive taxonomic rank (for example, genus, family, order) that was recovered as monophyletic in our maximum likelihood phylogeny. To determine divergence times for unsampled species in the phylogeny, we sampled from a distribution of waiting times conditioned on rank-specific estimates of the speciation rate and sampling fraction using a custom Python script implementing functions from TreePar and SimTree39,40,41, and added unsampled species based on the assigned taxonomic rank and inferred waiting time. This procedure was repeated 100 times to generate a distribution of fully sampled ray-finned fish phylogenies (Supplementary Information). This procedure is similar to stochastic polytomy resolution as implemented in PASTIS42, but permits construction of extremely large phylogenies using all molecular data in a single analysis, rather than a two-stage process that begins with a reduced backbone dataset followed by separate tree searches for each crown lineage.
 

@@ -1,3 +1,16 @@
+## Fix corHMM state-order bug (found Dec 2026)
+
+The `ag_model_*` fits stored since Jan 2026 constrain the wrong transitions: `_targets.R` hard-codes `equateStateMatPars()` indices and `root.p` for the old corHMM state order (sc varying fastest), but corHMM 2.10.5's `getStateMat4Dat()` orders states `ag|pc|sc` with ag varying fastest. See `AG_statssem/lrt_refit.R` for correct refits (they match the 2022 LRT figure).
+
+- [ ] build the `*_pars` constraints in `_targets.R` from state labels, not hard-coded indices (e.g. `make_ratemat()` in `AG_statssem/lrt_refit.R`), or use the formula interface (`model = list(ag ~ pc * sc, pc ~ 1, sc ~ 1)`, etc.)
+- [ ] set the root (ag 0, pc 0, sc 1) by state label rather than `r[2] <- 1`
+- [ ] fix the state labels that `augment_model()` attaches to the fits
+- [ ] refit the additive model with `ag ~ pc + sc` (formula interface) instead of `fit_contrast.corhmm()`: its contrasts are bounded to [log 0.001, log 10000], and `pc_loss` sits at the lower bound
+- [ ] add a check that fails if the state order isn't what the constraints assume (e.g. `stopifnot()` on `rownames(rate.mat)`), or pin the corHMM version (`renv`)
+- [ ] rerun the pipeline and check everything downstream: Wald/profile CIs, `ag_model_pcsc_prior`, MCMC fits, contrasts, `ag_model_tb`
+- [ ] check numbers quoted in the paper, supplement (`ag_supp.rmd`) and talks against the rerun; regenerate `lrt_comp.svg`/`pix/lrt_comp.pdf` (or switch the supplement to `pix/lrt_comp_tikz.pdf`)
+- [ ] bounds (0.1 to 100 N) change log-likelihoods by < 0.05 for these models, so they can stay; mention that some rates sit at the lower bound
+
 ## BMB
 
 * segregate core vs pix packages

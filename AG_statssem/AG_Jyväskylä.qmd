@@ -125,9 +125,9 @@ img {
 
 * "organs involved in reproduction but not directly in the production or release of gametes"
 * typically in males, associated with seminal fluid
-* insects, mammals, fish
+* known in insects, mammals, fish
 * often associated with **sperm competition**
-* in fish, may also be associated with **male parental care**
+* in fish, may also be associated with **male parental care** [@mazzoldiInfluence2005]
 
 ## examples
 
@@ -139,9 +139,9 @@ img {
 
 ## associated traits
 
-* **pair** vs. **group spawning**  
+* **pair** (internal or external) vs. **group spawning**:  
 (proxy for sperm competition)
-* presence of **male parental care**
+* presence of **male parental care** (male or biparental)
 
 ## data on all traits
 
@@ -177,7 +177,7 @@ dimnames(tt2) <- list(c("care known", "care unknown"),
                       c("spawning known", "spawning unknown"))
 ```
 
-* `r sum(tabs[,,1])` species in consensus tree (complete genetic data); `r sum(tabs[,,2])` in "tree block" (imputations, @@raboskyinverse2018)
+* `r sum(tabs[,,1])` species in consensus tree (complete genetic data); `r sum(tabs[,,2])` in "tree block" (imputations, @rabosky_inverse_2018)
 
 ```{r missdata-2}
 pander::pander(tt2)
@@ -188,7 +188,7 @@ pander::pander(tt2)
 
 ## modeling correlated evolution
 
-* model the influence of a trait on the *rate of change* of another trait [@pagelDetecting1997]
+* model the influence of a trait on the *rate of change* of another trait [@pagelDetecting1994]
    * is the rate of gain/loss of AGs (in)dependent of whether a species (lineage) has group vs pair spawning, or male parental care?
 * likelihood ratio tests for (in)equality of rates
 
@@ -197,11 +197,9 @@ pander::pander(tt2)
 ## setting up the model
 
 * continuous-time, discrete-state Markov process
-* rates defined as pairwise **hazards** (states $i$ and $j$)
-$$
-h_{ij}  = \lim_{\Delta t \to 0} P(i \to j\:\textrm{between}\:t\:\textrm{and}\:t+\Delta t)/\Delta t
-$$
 * 8 states (3 binary traits, 2 × 2 × 2)
+* rates defined as **hazards**:  
+evolutionary rates (gain/loss) of trait $A$ given states of traits $B$ and $C$
 
 ## flow diagram
 
@@ -215,12 +213,9 @@ knitr::include_graphics("pix/flowfig2.png")
 ## computing the likelihoods
 
 * create a **rate matrix** $\Q$ with $Q_{ij} = h_{ij}$ ($i \neq j$), $Q_{ii} = -\sum_{i\neq j} h_{ij}$
-* probabilities of change along a branch: **matrix exponential**
-   * i.e. given rate matrix $\Q$, transition probabilities over time $\Delta t$ are $\exp(\Q \Delta t)$
-* combining probabilities for the whole tree: ??
+* use the **pruning algorithm** [@felsensteinMaximum1973]
 
-## pruning algorithm [@felsensteinMaximum1973]
-
+<!--
 * conditional independence of graph nodes
 * recursive computation starting from tips
 * at tips, prob=1.0 for observed trait value, 0 for others  
@@ -235,6 +230,8 @@ $$
 & \qquad \quad \sum \left( \pr(k \to i) \cdot \pr(i \textrm{ at child 2})\right)
 \end{split}
 $$
+
+-->
 
 ## pruning algorithm [@harmonPhylogenetic2019] (0)
 
@@ -303,15 +300,16 @@ plot_prune(5)
 
 ## pruning algorithm (complete)
 
-* once we get to the **root**, compute $\sum \textrm{Prior(i)} \cdot \pr(i)$
+* compute a likelihood, given a prior for states at the root node (equal? based on outgroup?)
 * now apply your favourite optimization [frequentist] or sampling [Bayesian] algorithm ...
 
 ## Likelihood ratio tests
 
-* via `corHMM` package [@beaulieu_hidden_2014; @corHMM]
+* via `corHMM` package  
+[@beaulieu_hidden_2014; @corHMM]
 
 <center>
-<img src = "../pix/lrt_comp.png" height="500">
+<img src = "../pix/lrt_comp_tikz.png" height="500">
 </center>
 
 # pause for statistical philosophy
@@ -707,7 +705,7 @@ plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_statssem.html"))
 
 ## tree block construction
 
-From @raboskyinverse2018:
+From @rabosky_inverse_2018:
 
 >  For each of the unsampled species of ray-finned fish, we assigned the most restrictive taxonomic rank (for example, genus, family, order) that was recovered as monophyletic in our maximum likelihood phylogeny. To determine divergence times for unsampled species in the phylogeny, we sampled from a distribution of waiting times conditioned on rank-specific estimates of the speciation rate and sampling fraction using a custom Python script implementing functions from TreePar and SimTree39,40,41, and added unsampled species based on the assigned taxonomic rank and inferred waiting time. This procedure was repeated 100 times to generate a distribution of fully sampled ray-finned fish phylogenies (Supplementary Information). This procedure is similar to stochastic polytomy resolution as implemented in PASTIS42, but permits construction of extremely large phylogenies using all molecular data in a single analysis, rather than a two-stage process that begins with a reduced backbone dataset followed by separate tree searches for each crown lineage.
 
