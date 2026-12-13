@@ -7,7 +7,8 @@ The `ag_model_*` fits stored since Jan 2026 constrain the wrong transitions: `_t
 - [ ] fix the state labels that `augment_model()` attaches to the fits
 - [ ] refit the additive model with `ag ~ pc + sc` (formula interface) instead of `fit_contrast.corhmm()`: its contrasts are bounded to [log 0.001, log 10000], and `pc_loss` sits at the lower bound
 - [ ] add a check that fails if the state order isn't what the constraints assume (e.g. `stopifnot()` on `rownames(rate.mat)`), or pin the corHMM version (`renv`)
-- [ ] rerun the pipeline and check everything downstream: Wald/profile CIs, `ag_model_pcsc_prior`, MCMC fits, contrasts, `ag_model_tb`
+- [ ] rerun the pipeline and check everything downstream: Wald/profile CIs, `ag_model_pcsc_prior`, contrasts, `ag_model_tb`, `states_df`. The MCMC chains (`ag_mcmc_*`) date from 2022 and are not affected, but the Jan 2026 summaries (`all_ci`, `all_contr_ci`) combine them with the wrong MLE fits
+- [ ] later: rerun everything with the RTMB back end and HMC (tmbstan), once gain/loss-ratio priors and tree-block handling are implemented and proven; see [`RTMB_HMC_plan.md`](RTMB_HMC_plan.md)
 - [ ] check numbers quoted in the paper, supplement (`ag_supp.rmd`) and talks against the rerun; regenerate `lrt_comp.svg`/`pix/lrt_comp.pdf` (or switch the supplement to `pix/lrt_comp_tikz.pdf`)
 - [ ] bounds (0.1 to 100 N) change log-likelihoods by < 0.05 for these models, so they can stay; mention that some rates sit at the lower bound
 
