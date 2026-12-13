@@ -1,0 +1,89 @@
+## adapted from corHMM_RTMB_paper/hyperprior_plot.R (edit there first): local
+## paths, PNG only. Usage: Rscript rtmb_paper/hyperprior_plot.R <out.png>
+## plot prior distributions of a single transition rate, as expected numbers
+## of changes over the whole 607-species tree (computed in hyperprior.R)
+library(ggplot2); theme_set(theme_bw())
+rp <- function(...) here::here("AG_statssem", "rtmb_paper", ...)
+out_file <- commandArgs(trailingOnly = TRUE)[1]
+source(rp("empirical", "R", "geom_violin_hybrid.R"))
+
+## rate_prior_df, prior_families, okabe_ito, pzero
+load(rp("results", "hyperprior.rda"))
+
+## dark = Okabe-Ito colour; light = same hue, lower chroma and higher luminance
+shade_cols <- c(setNames(okabe_ito, paste(prior_families, "dark")),
+                setNames(colorspace::lighten(colorspace::desaturate(okabe_ito, 0.3),
+                                             0.45, space = "HCL"),
+                         paste(prior_families, "light")))
+rate_prior_df$fill_key <- paste(rate_prior_df$family, rate_prior_df$shade)
+## dodging groups: one per family x variant (variant alone would pool across families)
+rate_prior_df$grp <- interaction(rate_prior_df$family, rate_prior_df$variant, drop = TRUE)
+
+## the gamma-hyperprior draws extend down to ~1e-300 (shape near 0), and
+## the RJ prior has zeros: all values below m_min are set to m_low, where
+## the axis is labelled "< m_min", and drawn by geom_violin_hybrid() as a
+## point mass (a circle, commensurate with the violin). The axis extends
+## below m_low to make room for the circles and the labels under them: the
+## fraction of each prior below m_min (computed before clamping; RJ zeros
+## left out, since P(q=0) is labelled separately for those violins).
+## m_min = 1: fewer than one expected change on the tree
+m_min_log10 <- 0
+m_min <- 10^m_min_log10
+m_low <- m_min/10
+m_lims <- c(m_min * 10^-2.9, 2.5e7)
+below_df <- subset(rate_prior_df, !(variant %in% names(pzero) & m == 0)) |>
+    aggregate(m ~ variant + family, data = _,
+              FUN = \(m) mean(m < m_min)) |>
+    subset(m > 0.001) |>
+    transform(label = sprintf("%.1f%% below", 100 * m),
+              grp = interaction(family, variant, drop = TRUE))
+
+## labels above each violin of a dark/light pair
+variant_df <- unique(rate_prior_df[rate_prior_df$variant != "", c("family", "variant")]) |>
+  transform(label = sub(" \\(2x2x2\\)", "", variant),
+            grp = interaction(family, variant, drop = TRUE))
+## P(q=0) labels at the bottom of the RJ violins
+pzero_df <- subset(variant_df, variant %in% names(pzero)) |>
+  transform(label = sprintf("P(q=0)\n= %.2f", pzero[as.character(variant)]))
+below_df <- rbind(below_df[c("family", "variant", "label", "grp")],
+                  pzero_df[c("family", "variant", "label", "grp")])
+
+dodge <- position_dodge(width = 0.9)
+
+gg_rate_priors_0 <- ggplot(rate_prior_df,
+                         aes(family, m, fill = fill_key, colour = family, group = grp)) +
+  geom_violin_hybrid(discrete = m_low, position = dodge, scale = "width", width = 0.9,
+                     alpha = 0.8, linewidth = 0.3) +
+  ## medians (of all draws, including the point masses)
+  stat_summary(fun = median, fun.min = median, fun.max = median, geom = "errorbar",
+               position = dodge, width = 0.3, linewidth = 0.4, show.legend = FALSE) +
+  ## y must be an aesthetic (not a parameter) for position_dodge()
+  geom_text(data = variant_df, aes(family, y = 1e7, label = label, group = grp),
+            vjust = -0.3, size = 2.8, lineheight = 0.9, colour = "black",
+            position = dodge, inherit.aes = FALSE) +
+  ## (y = -Inf would become NaN under the log10 scale)
+  geom_text(data = below_df, aes(family, y = m_lims[1], label = label, group = grp),
+            vjust = -0.1, size = 2.6, lineheight = 0.85, colour = "black",
+            position = dodge, inherit.aes = FALSE) +
+  scale_fill_manual(values = shade_cols, guide = "none") +
+  scale_colour_manual(values = setNames(colorspace::darken(okabe_ito, 0.2),
+                                        prior_families), guide = "none") +
+  labs(x = NULL, y = "expected number of changes\non the tree") +
+    theme(panel.grid.minor = element_blank())
+
+gg_rate_priors <- gg_rate_priors_0 +
+    scale_y_log10(breaks = c(m_low, 10^(log10(m_min):7)),
+                  labels = c(if (m_min_log10 == 0) expression("" < 1) else
+                               as.expression(bquote("" < 10^.(m_min_log10))),
+                             scales::label_log()(10^(log10(m_min):7)))) +
+    coord_cartesian(ylim = m_lims, clip = "off")
+
+
+rate_prior_df_clamp <- rate_prior_df |>
+    transform(m = ifelse(m < m_min, m_low, m))
+
+gg_rate_priors <- gg_rate_priors + rate_prior_df_clamp
+
+
+
+ggsave(out_file, gg_rate_priors, width = 10, height = 5.5, dpi = 300)

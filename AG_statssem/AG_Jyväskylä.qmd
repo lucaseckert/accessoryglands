@@ -356,6 +356,7 @@ atab <- (fits_best[mnames]
 knitr::kable(atab, align = "lrrrrr")
 ```
 
+<!--
 ## BayesTraits
 
 * what about a Bayesian solution?
@@ -384,6 +385,7 @@ print(gg_rate_violins)
 ```
 
 ## possible approaches
+-->
 
 ```{r statstab, echo = FALSE}
 ## n.b. this a TAB-SEPARATED text
@@ -425,6 +427,7 @@ Continuous/quantitative      MLE etc. + confidence intervals        posterior me
 * instead of "reject $H_0$ that rates are independent of states"
 * $\to$ **how much** do traits affect rates?
 
+<!--
 ## set up contrasts
 
 <center>
@@ -482,25 +485,30 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 
 # back to statistics
 
-## Bayesian estimation (MCMC)
+-->
+
+## Bayesian estimation
 
 * assume independence of spawning, parental care transitions  
 (24 $\to$ 12 distinct rates)
 * compute log-likelihoods by methods described above
 * decide on priors
+<!--
 * Metropolis-Hastings sampling with adaptive MVN candidate distribution [@vihola_robust_2012]
+-->
 * random sampling over **tree block** (imputed phylogeny)
+* Markov chain Monte Carlo sampling
 
 ## priors
 
 * form of **regularization**
 * informative but neutral
 * set "reasonable" lower/upper bounds for rates
-   * e.g. with total branch length scaled to 1, hazards from 1 to 10 $\times$ (# species)
-* assume log-Normal prior, with lower/upper bounds representing $\mu \pm 3 \sigma$
-* priors on gain/loss ratio
-* check **prior predictive samples** [@mcelreathStatistical2020; @gelmanBayesian2020]
+   * e.g. on numbers of transitions over the full tree
+   * map these to Normal priors on rates
+* can also include information about gain/loss ratio
 
+<!--
 ## MCMC diagnostics/params
 
 * 8 chains, 84000 iterations, burn-in of 4000, thin by 10 (640,000 samples)
@@ -512,27 +520,25 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 ## pairs plots example
 
 ![](pix/mcmc_pairs_tb_small.png)
+-->
 
-## results
+## MCMC results
 
 ![](pix/fig2.png)
 
 ## sensitivity analyses
 
 * full 24-parameter model
-* known phylogeny only
+* known phylogeny only (no treeblock)
 * drop gain/loss priors
 * MLE fit
 * MLE fit, additive model
-* MAP fit with priors
+* MAP (*maximum a posteriori*): MLE fit with priors
 
 ## sensitivity analyses (results)
 
-```{r canned-sensitivity}
-knitr::include_graphics("sensitivity.png")
-```
-<!-- sensitivity outputs messed up ... ???? compare with
- 'good' supplement version -->
+<!-- made by sensitivity_refit_plot.R (see Makefile) -->
+<img src = "pix/sensitivity_refit.png" height="550">
  
 ```{r ci_plot0, warning = FALSE, message = FALSE, eval = FALSE}
 ##
@@ -621,18 +627,21 @@ print(gg_ci1C + annotate("rect",
       )
 ```
 
-## sensitivity (zoom)
-```{r canned-sensitivity-crop}
-knitr::include_graphics("sensitivity-crop.png")
-```
+## Effects of parental care on ag gain
 
-## take-home messages from sensitivity analysis
+<img src = "pix/sensitivity_refit_zoom.png" width="100%">
 
-* regularization helps (full Bayes $\approx$ MAP)
-* sampling over tree blocks (imputation) helps
-* gain/loss priors unimportant
-* full 24-parameter model is problematic ...
+## sensitivity: conclusions
 
+* **important**:
+   * regularization/priors
+   * using the full tree (tree block/imputation)
+   * pretending pc, sc rates are constant (
+* **unimportant**:
+   * sampling vs optimization
+   * gain/loss priors
+
+<!--
 ## computational improvements
 
 * single ML optimization: 6 minutes (computation), 2 minutes (elapsed)
@@ -642,67 +651,19 @@ knitr::include_graphics("sensitivity-crop.png")
     * 12-24 hours on 8 cores
 * re-implement with [RTMB](https://cran.r-project.org/web/packages/RTMB/vignettes/RTMB-introduction.html) [@TMB2016]
     * single ML optimization: **3.3 seconds**
-	
-## original MLE vs autodiff (RTMB)
+-->
 
-```{r comp-compare, message = FALSE, dpi = 120}
-dd <- readRDS("trait3_subtree.rds")
-if (!is.data.frame(dd)) dd <- as.data.frame(t(dd))
-dd$ldiff <- dd$RTMB_loglik - dd$orig_loglik
-tt <- t.test(dd$ldiff)
-qq <- quantile(dd$ldiff, c(0.25, 0.75))
+## priors on the fish tree
 
-ddtb <- dd |>
-  transmute(
-    seed, ntaxa, ntrait, model,
-    ldiff,
-    opt_RTMB = RTMB_opt.time,
-    opt_orig = orig_opt.time,
-    tot_RTMB = RTMB_tot.time,
-    tot_orig = orig_tot.time
-  ) |>
-  pivot_longer(
-    cols = c(opt_RTMB, opt_orig, tot_RTMB, tot_orig),
-    names_to      = c("type", "method"),
-    names_pattern = "(opt|tot)_(RTMB|orig)",
-    values_to     = "value"
-  ) |>
-  mutate(
-    type   = factor(type,   levels = c("opt", "tot")),
-    method = factor(method, levels = c("orig", "RTMB")),
+<img src = "pix/rtmb_prior_rates.png" height="550">
 
-    good = case_when(
-      is.na(ldiff) ~ NA_character_,
-      abs(ldiff) < 1e-6 ~ "OK",  
-      ldiff < 0 ~ "RTMB",  
-      ldiff > 0 ~ "orig"
-    ),
-    good = factor(good, levels = c("OK", "orig", "RTMB"))
-  )
+## accessory gland contrasts (RTMB-HMC)
 
-ggplot(filter(ddtb, type == "tot"),
-       aes(x = ntaxa, y = value, colour = method)) +
-  geom_point(alpha = 0.5) +
-  scale_x_log10() +
-  scale_y_log10() +
-  ## facet_wrap(~ type, scales = "free_y") +
-  geom_smooth(
-    method = "lm",  
-    se = FALSE,
-    linewidth = 0.8
-  ) +
-  labs(
-    x = "Number of taxa",
-    y = "time (seconds)",
-    colour   = "method"
-  ) +
-    scale_colour_discrete_qualitative()
-```  
-## to-do list
+<img src = "pix/rtmb_ag_contrasts.png" height="550">
 
-* RTMB + Hamiltonian Monte Carlo
-* compute Bayes factors (bridge sampling) ?
-* extensions to hidden Markov models/covarion model [@beaulieu_hidden_2014] ?
+## gains and losses of accessory glands
+
+<img src = "pix/rtmb_ag_counts.png" height="550">
 
 ## Source
 

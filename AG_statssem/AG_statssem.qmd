@@ -520,7 +520,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 ## sensitivity analyses (results)
 
 ```{r canned-sensitivity}
-knitr::include_graphics("sensitivity.png")
+knitr::include_graphics("pix/sensitivity_refit.png")
 ```
 <!-- sensitivity outputs messed up ... ???? compare with
  'good' supplement version -->
@@ -614,7 +614,7 @@ print(gg_ci1C + annotate("rect",
 
 ## sensitivity (zoom)
 ```{r canned-sensitivity-crop}
-knitr::include_graphics("sensitivity-crop.png")
+knitr::include_graphics("pix/sensitivity_refit_zoom.png")
 ```
 
 ## take-home messages from sensitivity analysis

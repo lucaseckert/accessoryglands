@@ -29,6 +29,45 @@ lrt_refit.rda: lrt_refit.R ../data/treeSingle.rds ../data/binaryTraitData.csv
 
 AG_Jyväskylä.html: ../pix/lrt_comp_tikz.png
 
+## sensitivity analyses: MCMC rows from the 2022 chains (targets store),
+## MLE/MAP rows refitted with label-based constraints (sensitivity_refit.R)
+sensitivity_refit.rda: sensitivity_refit.R lrt_refit.rda ../contr_invertible.csv ../R/utils.R
+	Rscript $<
+pix/sensitivity_refit.png: sensitivity_refit_plot.R sensitivity_refit.rda
+	Rscript $< $@
+pix/sensitivity_refit_zoom.png: sensitivity_refit_plot.R sensitivity_refit.rda
+	Rscript $< $@ --terms=pc_gain
+
+AG_Jyväskylä.html AG_statssem.html: pix/sensitivity_refit.png pix/sensitivity_refit_zoom.png
+
+## figures from the corHMM_RTMB_paper manuscript (Fig. 3, Fig. 5 and the
+## accessory-gland half of Fig. 6). The inputs in rtmb_paper/ are committed
+## copies, refreshed from the paper repo when it is available; the plotting
+## scripts in rtmb_paper/ are local adaptations of the paper's scripts
+RTMB_PAPER = $(HOME)/projects/corHMM_RTMB_paper
+RP = rtmb_paper
+RP_AG = $(RP)/results/accessory_glands
+RP_INPUTS = $(RP)/results/hyperprior.rda \
+	$(addprefix $(RP_AG)/, draws.rds diagnostics.csv transition_counts/maps.rds) \
+	$(RP)/empirical/R/methods.R $(RP)/empirical/R/geom_violin_hybrid.R
+ifneq ($(wildcard $(RTMB_PAPER)/manuscript.qmd),)
+$(RP_INPUTS): $(RP)/%: $(RTMB_PAPER)/%
+	mkdir -p $(dir $@) && cp $< $@
+endif
+
+pix/rtmb_prior_rates.png: $(RP)/hyperprior_plot.R $(RP)/results/hyperprior.rda \
+		$(RP)/empirical/R/geom_violin_hybrid.R
+	Rscript $< $@
+pix/rtmb_ag_contrasts.png: $(RP)/plot_case.R $(RP)/empirical/R/methods.R \
+		$(RP)/empirical/R/geom_violin_hybrid.R $(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv
+	Rscript $< $(RP_AG)/draws.rds --contrasts=ag_gain_care,ag_gain_spawning \
+		--one-sampler --aspect=1 --out=$@
+pix/rtmb_ag_counts.png: $(RP)/plot_counts.R $(RP)/empirical/R/methods.R \
+		$(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv $(RP_AG)/transition_counts/maps.rds
+	Rscript $< $@
+
+AG_Jyväskylä.html: pix/rtmb_prior_rates.png pix/rtmb_ag_contrasts.png pix/rtmb_ag_counts.png
+
 AG_csesem.html: AG_csesem.rmd ../corHMM.bib
 	Rscript -e 'rmarkdown::render("AG_csesem.rmd")'
 

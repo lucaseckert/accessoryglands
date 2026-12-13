@@ -11,6 +11,11 @@ The `ag_model_*` fits stored since Jan 2026 constrain the wrong transitions: `_t
 - [ ] later: rerun everything with the RTMB back end and HMC (tmbstan), once gain/loss-ratio priors and tree-block handling are implemented and proven; see [`RTMB_HMC_plan.md`](RTMB_HMC_plan.md)
 - [ ] check numbers quoted in the paper, supplement (`ag_supp.rmd`) and talks against the rerun; regenerate `lrt_comp.svg`/`pix/lrt_comp.pdf` (or switch the supplement to `pix/lrt_comp_tikz.pdf`)
 - [ ] bounds (0.1 to 100 N) change log-likelihoods by < 0.05 for these models, so they can stay; mention that some rates sit at the lower bound
+- [ ] the MLE contrast table in the Mar 2025 supplement (`ag_supp.html`, and `all_contr_ci` saved in `good_pcsc.rda`) is wrong: its `model_pcsc` rows come from `ag_model_pcsc0` (unlabelled parameters in a different order), so e.g. pc_gain is 1.22 instead of 2.66. The Mar 1 2025 PDF figure (`ag_supp_good.pdf`) agrees with the correct fit. Check which version went into the published supplement
+- [ ] `tidy.corhmm()` and `my_tidy()` (`R/utils.R`) multiply the parameter vector by the contrast matrix by position; match by name instead, and `stopifnot()` that `names(p)` equals `rownames(contrast_mat)`
+- [ ] `gainloss_ind_prs()` pairs gain and loss parameters by the order of the unique indices in the upper/lower triangles of `index.mat`, and `gainloss_priors` assumes the order sc, pc, ag × 4; this is right for the old state order only. Build the pairs from labels (as `fit_map()` in `AG_statssem/sensitivity_refit.R`)
+- [ ] complete-data subset (`nomiss` in `fit_subsamples.R`): no species has state ag 1, pc 0, sc 1, so with the current corHMM the fit needs `collapse = FALSE` to keep all 8 states
+- [ ] `AG_statssem/sensitivity_refit.R` has corrected MLE, additive, MAP and complete-data MAP contrasts (used for the sensitivity figure in the talk); use them to check the supplement's sensitivity figure and text (e.g. complete-data pc_gain is now 2.26 [0.49, 10.5], vs 2.03 [0.39, 10.5] in the supplement)
 
 ## BMB
 
