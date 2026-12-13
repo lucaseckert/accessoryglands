@@ -317,7 +317,7 @@ plot_prune(5)
 ## can we do better inference?
 
 * pairwise comparisons are unsatisfying
-* e.g. "the interaction term and the combined effect of sperm competition and the pc × sc interaction are non-significant, all other effects are significant"
+* e.g. "the interaction term ($p=0.97$) and the combined effect of sperm competition and the pc × sc interaction ($p=0.07$) are non-significant, all other effects are significant"
 
 ## rank by AIC/BIC/etc. ...
 

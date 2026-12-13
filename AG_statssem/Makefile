@@ -18,9 +18,9 @@ endif
 ## likelihood-ratio-test diagram (TikZ); standalone's border option crops it
 ## lrt_refit.R refits the models from the data (it also reads the stored
 ## targets fits, for comparison only)
-../pix/lrt_refit.rds: lrt_refit.R ../data/treeSingle.rds ../data/binaryTraitData.csv
+lrt_refit.rda: lrt_refit.R ../data/treeSingle.rds ../data/binaryTraitData.csv
 	Rscript $<
-../pix/lrt_comp_tikz.tex: lrt_comp_tikz.R ../pix/lrt_refit.rds
+../pix/lrt_comp_tikz.tex: lrt_comp_tikz.R lrt_refit.rda
 	Rscript $< $@
 ../pix/lrt_comp_tikz.pdf: ../pix/lrt_comp_tikz.tex
 	cd ../pix && pdflatex -interaction=nonstopmode lrt_comp_tikz.tex && rm -f lrt_comp_tikz.aux lrt_comp_tikz.log

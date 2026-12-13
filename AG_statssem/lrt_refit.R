@@ -1,6 +1,6 @@
 ## Refit the nested accessory-gland models from scratch with the current corHMM
 ## (RTMB back end) and compare them by likelihood ratio tests.
-## usage: Rscript lrt_refit.R  (writes pix/lrt_refit.rds)
+## usage: Rscript lrt_refit.R  (writes AG_statssem/lrt_refit.rda)
 ##
 ## Three sets of fits:
 ##  (a) native: rate.mat constraints, bounds, root state and tree exactly as in
@@ -10,6 +10,7 @@
 ##  (c) formula: formula interface, all five models, wide bounds on the
 ##      (log-scale) coefficients. pcsc/pc/sc/indep are the same models as in
 ##      (a)/(b), so they should match (b).
+##  (d) best: for each model, the better of (b) and (c); used for the figure.
 ## Differences from the pipeline's additive model ('ag_model_pcsc_add', fitted
 ## by fit_contrast.corhmm() in R/utils.R): that fit used bounds of
 ## [log(0.001), log(10000)] on the contrasts, a different contrast
@@ -97,6 +98,17 @@ fit_formula <- function(f) {
 }
 fits_formula <- lapply(ag_forms, fit_formula)
 
+## (3d) best fit for each model: the higher log-likelihood of the unbounded
+## native and the formula fit. The likelihood surface is nearly flat in some
+## directions (e.g. ag loss rate when pc = 0, sc = 1), and the two
+## parameterizations can stop at different optima.
+fits_best <- lapply(setNames(names(ag_forms), names(ag_forms)), function(n) {
+    nat <- fits_native_wide[[n]]
+    frm <- fits_formula[[n]]
+    if (!is.null(nat) && nat$loglik > frm$loglik) nat else frm
+})
+best_source <- sapply(fits_best, function(m) if (isTRUE(m$formula_model)) "formula" else "native_wide")
+
 ## log-likelihoods: pipeline (stored targets) vs refits
 stored <- sapply(names(ag_forms), function(n) {
     m <- targets::tar_read_raw(paste0("ag_model_", n), store = here::here("_targets"))
@@ -108,7 +120,9 @@ ll_tab <- data.frame(npar = sapply(fits_formula, function(m) length(coef(m))),
                      pipeline = stored,
                      native = ll(fits_native),
                      native_wide = ll(fits_native_wide),
-                     formula = ll(fits_formula))
+                     formula = ll(fits_formula),
+                     best = ll(fits_best),
+                     best_source = best_source)
 print(ll_tab, digits = 6)
 
 ## estimates at a bound (rates for native fits, log-scale coefficients for formula fits)
@@ -133,9 +147,9 @@ lrt <- function(fits) {
                    ddev = a$delta_dev[2], pval = a$pval[2])
     }))
 }
-lrt_tabs <- list(native = lrt(fits_native), formula = lrt(fits_formula))
+lrt_tabs <- list(native = lrt(fits_native), formula = lrt(fits_formula),
+                 best = lrt(fits_best))
 print(lrt_tabs, digits = 3)
 
-saveRDS(list(fits_native = fits_native, fits_native_wide = fits_native_wide,
-             fits_formula = fits_formula, loglik = ll_tab, lrt = lrt_tabs),
-        here::here("pix", "lrt_refit.rds"))
+save(fits_native, fits_native_wide, fits_formula, fits_best, ll_tab, lrt_tabs,
+     file = here::here("AG_statssem", "lrt_refit.rda"))

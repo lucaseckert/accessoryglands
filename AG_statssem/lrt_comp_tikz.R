@@ -1,5 +1,5 @@
 ## Likelihood-ratio-test comparison diagram (nested corHMM models) as TikZ.
-## Reads the LRTs computed by lrt_refit.R (formula-interface fits) and
+## Reads the LRTs computed by lrt_refit.R (best of native/formula fits) and
 ## writes a standalone LaTeX file (default: pix/lrt_comp_tikz.tex).
 ## usage: Rscript lrt_comp_tikz.R [output.tex]
 
@@ -7,7 +7,8 @@ args <- commandArgs(trailingOnly = TRUE)
 outfile <- if (length(args) > 0) args[1] else here::here("pix", "lrt_comp_tikz.tex")
 
 mnames <- c("pcsc", "pcsc_add", "pc", "sc", "indep")
-lrt_tab <- readRDS(here::here("pix", "lrt_refit.rds"))$lrt$formula
+load(here::here("AG_statssem", "lrt_refit.rda"))
+lrt_tab <- lrt_tabs$best
 
 ## comparisons shown (more complex -> simpler; pcsc vs indep is omitted).
 ## 'hint': side of the edge for the label (compass angle in degrees);
@@ -37,8 +38,10 @@ nodes <- data.frame(name = mnames,
                     y = c(6.5, 3, 0, 0, -4.5))
 rownames(nodes) <- nodes$name
 
-## one significant digit; decimal notation down to 0.0001, m x 10^e below that
+## two significant digits for p >= 0.1 (so 0.97 doesn't round to 1), one
+## below that; decimal notation down to 0.0001, m x 10^e below that
 fmt_p <- function(p) {
+    if (p >= 0.1) return(format(signif(p, 2)))
     p <- signif(p, 1)
     if (p >= 1e-4) return(format(p, scientific = FALSE))
     e <- floor(log10(p))

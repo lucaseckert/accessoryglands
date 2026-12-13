@@ -17,9 +17,9 @@
 \node[model] (pc) at (-6.5, 0) {pc};
 \node[model] (sc) at (6.5, 0) {sc};
 \node[model] (indep) at (0, -4.5) {independent};
-\draw[edge, middle] (pcsc) to node[lab, auto, pos = 0.5] {$\Delta$df = 2\\$\Delta\chi^2$ = 0.0\\$p$ = $1$} (pcsc_add);
-\draw[edge, top] (pcsc) to[bend right = 35] node[lab, auto, swap, pos = 0.45] {$\Delta$df = 4\\$\Delta\chi^2$ = 8.5\\$p$ = $0.08$} (pc);
-\draw[edge, top] (pcsc) to[bend left = 35] node[lab, auto, pos = 0.45] {$\Delta$df = 4\\$\Delta\chi^2$ = 9.8\\$p$ = $0.04$} (sc);
+\draw[edge, middle] (pcsc) to node[lab, auto, pos = 0.5] {$\Delta$df = 2\\$\Delta\chi^2$ = 0.1\\$p$ = $0.97$} (pcsc_add);
+\draw[edge, top] (pcsc) to[bend right = 35] node[lab, auto, swap, pos = 0.45] {$\Delta$df = 4\\$\Delta\chi^2$ = 8.5\\$p$ = $0.07$} (pc);
+\draw[edge, top] (pcsc) to[bend left = 35] node[lab, auto, pos = 0.45] {$\Delta$df = 4\\$\Delta\chi^2$ = 9.9\\$p$ = $0.04$} (sc);
 \draw[edge, black] (pcsc_add) to node[lab, auto, pos = 0.55] {$\Delta$df = 2\\$\Delta\chi^2$ = 8.5\\$p$ = $0.01$} (pc);
 \draw[edge, black] (pcsc_add) to node[lab, auto, swap, pos = 0.47] {$\Delta$df = 2\\$\Delta\chi^2$ = 9.8\\$p$ = $0.007$} (sc);
 \draw[edge, middle] (pcsc_add) to node[lab, auto, pos = 0.64] {$\Delta$df = 4\\$\Delta\chi^2$ = 24.1\\$p$ = $8 \times 10^{-5}$} (indep);
