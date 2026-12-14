@@ -71,6 +71,18 @@ pix/rtmb_ag_counts.png: $(RP)/plot_counts.R $(RP)/empirical/R/methods.R \
 		$(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv $(RP_AG)/transition_counts/maps.rds
 	Rscript $< $@
 
+## literature-survey counts (BayesTraits slide). lit_review.rds is committed;
+## it is rebuilt only when the paper's lit_review/ directory is available
+LIT_REVIEW = $(RTMB_PAPER)/lit_review
+ifneq ($(wildcard $(LIT_REVIEW)/lit_review.qmd),)
+lit_review.rds: lit_review.R $(addprefix $(LIT_REVIEW)/, lit_review.qmd priors_table.csv \
+		screen_decisions.csv classify.csv inference_mode.csv inference_mode_excluded.csv \
+		candidates.csv abstract_screen.csv)
+	Rscript $< $@ $(LIT_REVIEW)
+endif
+
+AG_Jyväskylä.html: lit_review.rds
+
 ## posterior contrasts of the primary analysis (treeblock, 12-parameter model,
 ## gain/loss priors), from the targets store one level up
 pix/results_contrasts.png: results_contrasts_plot.R ../_targets/objects/contr_long_ag_mcmc_tb

@@ -32,3 +32,13 @@ img.bigfig {
   margin-right: auto;
   max-height: 605px;
 }
+
+/* two-column block that extends past the usual slide content margins */
+.reveal .columns.widecols {
+  display: flex;
+  width: 116%;
+  margin-left: -8%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5em;
+}

@@ -19,7 +19,6 @@ source("../R/functions.R")
 source("../R/pkg_install.R")
 source("../R/prune_pix.R")
 load_pkgs(skip = "tikzDevice")
-zmargin <- theme(panel.spacing = grid::unit(0, "lines"))
 theme_set(theme_bw(base_size=16))
 library(targets)
 knitr::knit_hooks$set(optipng = knitr::hook_optipng)
@@ -27,54 +26,6 @@ knitr::opts_chunk$set(echo = FALSE, dpi = 200, fig.retina = 1,
                       optipng = "-o2 -quiet")
 options(bitmapType = "cairo")
 library(tidyverse)
-```
-
-```{r load, include=FALSE}
-## https://github.com/ropensci/targets/issues/230
-withr::with_dir("..",tar_load(ag_model_pcsc))
-withr::with_dir("..",tar_load(ag_model_full))
-withr::with_dir("..",tar_load(ag_mcmc0))
-withr::with_dir("..",tar_load(all_ci))
-withr::with_dir("..",tar_load(all_contr_ci))
-withr::with_dir("..",tar_load(ag_compdata))
-withr::with_dir("..",tar_load("ag_model_pcsc"))
-withr::with_dir("..",tar_load("ag_model_pc"))
-withr::with_dir("..",tar_load("ag_model_sc"))
-withr::with_dir("..",tar_load("ag_model_indep"))
-withr::with_dir("..",tar_load("ag_model_pcsc_add"))
-mnames <- c("pcsc", "pcsc_add", "pc", "sc", "indep")
-```
-
-```{r utils, include = FALSE}
-withr::with_dir("..",tar_load(ag_compdata))
-corhmm_bounds <- log(c(lwr=0.1, upper = 100*ape::Ntip(ag_compdata$phy)))
-corhmm_prior <- log(c(lwr=1, upper = 10*ape::Ntip(ag_compdata$phy)))
-corhmm_mid <- mean(corhmm_bounds)
-## order of parameters
-levs <- c(outer(FUN = paste, sep = ".",
-      c("loss", "gain"),
-      c("sc", "pc",
-        paste0("ag_", c(outer(paste0("pc", 0:1), paste0("sc", 0:1), paste, sep = "_"))))
-      ))
-contr_levs <- c(outer(FUN = paste, sep = "_",
-                      c("intercept", "sc", "pc", "pcxsc"),
-                      c("loss", "gain")))
-
-fix_all_ci <- function(x, levels = NULL, labels = levels) {
-    x <- (x
-        ## replace NA values with Inf/-Inf so bars extend full range
-        %>% replace_na(list(upr = Inf, lwr = -Inf))
-        ## utility var for below-bounds estimates
-        %>% mutate(lwr_bound = (estimate <= corhmm_bounds[["lwr"]]))
-    )
-    if (!is.null(levels)) {
-        ## reorder levels as above
-        x <- (x
-            %>%  mutate(across(term, ~factor(., levels = levels, labels = labels)))
-        )
-    }
-    return(x)
-}
 ```
 
 ## acknowledgments
@@ -90,6 +41,7 @@ $$
 
 * NSERC ($$$)
 * Lucas Eckert, Sigal Balshine, Jess Miller, John Fitzpatrick, Haoyu (Alan) Ji
+* LLMs: for running numerical experiments, literature review, polishing figures and talk format
 
 # the evolutionary problem
 
@@ -118,7 +70,7 @@ $$
 
 ## associated traits
 
-* **pair** (internal or external) vs. **group spawning**:  
+* **pair spawning** (internal or external fertilization) vs. **group spawning**:  
 (proxy for sperm competition)
 * presence of **male parental care** (male or biparental)
 
@@ -157,7 +109,7 @@ dimnames(tt2) <- list(c("care known", "care unknown"),
 ```
 
 * `r sum(tabs[,,1])` species in consensus tree (complete genetic data); `r sum(tabs[,,2])` in "tree block" (imputations, @rabosky_inverse_2018)
-
+* for the tree block:
 ```{r missdata-2}
 pander::pander(tt2)
 ```
@@ -191,7 +143,7 @@ knitr::include_graphics("pix/flowfig2.png")
 
 ## computing the likelihoods
 
-* create a **rate matrix** $\Q$ with $Q_{ij} = h_{ij}$ ($i \neq j$), $Q_{ii} = -\sum_{i\neq j} h_{ij}$
+* create a **rate matrix** $\Q$ with $Q_{ij} = h_{ij}$ ($i \neq j$), $Q_{ii} = -\sum_{j\neq i} h_{ij}$
 * use the **pruning algorithm** [@felsensteinMaximum1973]
 
 <!--
@@ -309,9 +261,12 @@ plot_prune(5)
 ```{r ictab}
 ## refitted models (best of native/formula fits, from lrt_refit.R);
 ## loading the corHMM namespace registers its logLik() method
+mnames <- c("pcsc", "pcsc_add", "pc", "sc", "indep")
 invisible(loadNamespace("corHMM"))
 load("lrt_refit.rda")
-fake_nobs <- 30 ## ?? something weird about targets evaluation:
+## nominal number of observations for AICc/BIC (the effective n for
+## phylogenetic data is unclear; see footnote on the slide)
+fake_nobs <- 30
 dtab <- tibble(
     model = mnames,
     desc = c("ag ~ pc * sc  (interaction)",
@@ -329,7 +284,7 @@ atab <- (fits_best[mnames]
   |> full_join(dtab, by = "model")
   ## skip negLL
   |> dplyr::select(desc, df, AICc, AIC, BIC)
-  |> setNames(c(" ", "df", "ΔAICc", "ΔAIC", "ΔBIC"))
+  |> setNames(c(" ", "df", "ΔAICc<sup>*</sup>", "ΔAIC", "ΔBIC<sup>*</sup>"))
   ## one decimal place; bold red for the best (0.0) value(s) in each column
   |> mutate(across(starts_with("Δ"), \(x) {
     s <- sprintf("%.1f", x)
@@ -338,6 +293,10 @@ atab <- (fits_best[mnames]
 )
 knitr::kable(atab, align = "lrrrrr")
 ```
+
+<hr>
+
+<sup>*</sup> <small>: AICc and BIC use $n_{\textrm{obs}}$=30 < $n_{\textrm{tips}}$=`r ape::Ntip(fits_best$pcsc$phy)` (correct value is hard to figure out)</small>
 
 <!--
 ## BayesTraits
@@ -351,21 +310,6 @@ e.g. $\{q_{12}, q_{13}\} = \phi_1; \{q_{13}, q_{24}\}=\phi_2; \ldots$
 ($B(12) = 4213597$)
 * need **reversible-jump** MCMC: sample across parameter vectors of different dimensions
 * compare sample frequency of independent- vs dependent-evolution models to null
-
-## BayesTraits posteriors
-
-```{r bayestraits-post, fig.width = 6}
-rjdat <- readRDS("../bayestraits/bayestraits_rj.rds") |>
-  filter(method == "rj", data == "data", grepl("loss.ag", rate))
-min_val <- 1e-3
-gg_rate_violins <- ggplot(rjdat, aes(x = min_val + value, y = rate)) +
-  geom_violin(fill = "gray", adjust = 0.4) +
-  scale_x_log10() +
-  labs(x="rate (+ min value)",
-       y = "") +
-  geom_vline(xintercept = 1.0, lty = 2)
-print(gg_rate_violins)
-```
 -->
 
 ## alternative approaches
@@ -414,69 +358,9 @@ Continuous/quantitative      MLE etc. + confidence intervals        posterior me
     * difference between (e.g.) rate of AG gain in lineages with/without male parental care
     * translates to a *rate ratio*
 
-<!--
-## set up contrasts
-
-<center>
-
-```{r flowfig2-2, out.width = "65%"}
-knitr::include_graphics("pix/flowfig2.png")
-```
-</center>
-
-## contrast matrix
-
-Convert estimates of rates into estimates of *differences between rates* (contrasts). E.g. for parameters quantifying rates of gain of accessory glands:
-
-```{r contrast-1, echo = FALSE}
-cc <- read.csv("../contr.csv")
-if (FALSE) {
-    image(Matrix(as.matrix(cc[,-1])))
-    cc2 <- tidyr::pivot_longer(cc, -parname, names_to = "parname2") |>
-        filter(grepl("gain", parname) & grepl("gain", parname2) &
-               !grepl("net", parname2) &
-               grepl("_", parname))
-    ggplot(cc2, aes(parname, parname2, fill = factor(value))) +
-        geom_raster() +
-        scale_fill_manual(values = c("red", "lightblue", "blue")) +
-        scale_x_discrete(expand = c(0,0)) +
-        scale_y_discrete(expand = c(0,0))
-}
-```
-
-```{r contrast-2, echo = FALSE}
-cc3 <- as.matrix(cc[,-1])
-rownames(cc3) <- cc[,1]
-cc4 <- t(cc3[grepl("gain.*_", rownames(cc3)), grepl("_gain", colnames(cc3))])
-cc5 <- MASS::fractions(cc4)
-class(cc5) <- c("matrix", "array")
-cc5[] <- attr(cc5, "fracs")
-attr(cc5, "fracs") <- NULL
-fix_nm <- function(x, target, replacement, w = c("r", "s")) {
-    if ("r" %in% w) rownames(x) <- gsub(target, replacement, rownames(x))
-    if ("c" %in% w) colnames(x) <- gsub(target, replacement, colnames(x))
-    x
-}
-cc5 <- (fix_nm(cc5, "_gain", "", "r")
-    |> fix_nm("gain\\.ag_","", "c")
-    |> fix_nm("pc", "care", c("r", "c"))
-    |> fix_nm("sc", "spawn", c("r", "c"))
-    |> fix_nm("0", "(no)", "c")
-    |> fix_nm("1", "(yes)", "c")
-    |> fix_nm("_", "\n", "c")
-    |> fix_nm("x", "×\n", "r")
-)
-
-pander::pander(cc5, align = "r", split.tables = Inf)
-```
-
-# back to statistics
-
--->
-
 ## Bayesian estimation
 
-* assume spawning, parental care transitions occur at a constant rate  
+* assume spawning, parental care transitions are independent of other traits  
 (24 $\to$ 12 distinct rates)
 <!--
 * Metropolis-Hastings sampling with adaptive MVN candidate distribution [@vihola_robust_2012]
@@ -491,7 +375,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 * we use informative but neutral priors [@bannerUseBayesianPriors2020]
 * set "reasonable" lower/upper bounds for rates
    * e.g. on numbers of transitions over the full tree
-   * map these to Normal priors on rates
+   * map these to Normal priors on log rates
 * also set priors on gain/loss ratio
 
 <!--
@@ -519,101 +403,14 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 * full 24-parameter model
 * known phylogeny only (no treeblock)
 * drop gain/loss priors
-* maximum likelihood (ML) fit
-* ML fit, additive model
-* MAP (*maximum a posteriori*): ML fit + priors
+* maximum likelihood estimates (MLE)
+* MLE, additive model
+* MAP (*maximum a posteriori*): MLE + priors
 
 ## sensitivity analyses (results)
 
 <!-- made by sensitivity_refit_plot.R (see Makefile) -->
 <img src = "pix/sensitivity_refit.png" height="550">
- 
-```{r ci_plot0, warning = FALSE, message = FALSE, eval = FALSE}
-##
-withr::with_dir("..", targets::tar_load(ag_compdata))
-withr::with_dir("..", targets::tar_load(all_ci))
-
-all_ci <- fix_all_ci(all_ci, levels = levs)
-
-## extend NA confidence interval to limit of graph
-gg_ci0 <- (ggplot(
-    all_ci,
-    aes(term, exp(estimate), ymin = exp(lwr), ymax = exp(upr),
-        colour = method)
-)
-    + geom_linerange(position = position_dodge(width = 0.5), key_glyph = "path") 
-    +   geom_point(position = position_dodge(width = 0.5))
-    + colorspace::scale_colour_discrete_qualitative()
-    + coord_flip()
-    ## +     theme(legend.position="bottom")
-    ## https://stackoverflow.com/questions/27130610/legend-on-bottom-two-rows-wrapped-in-ggplot2-in-r
-    ## this was important when we had side-by-side graphs
-    + guides(colour = guide_legend(reverse = TRUE),
-             shape = guide_legend(reverse = TRUE))
-             ## nrow = 2, byrow = TRUE,
-    ##    reverse = TRUE))
-)
-## would like to make arrows ("<") at lower bounds larger, but manipulating
-##  size aesthetic would also mess up bars (I think). Some hack?
-gg_ci1  <- (gg_ci0
-    + scale_y_log10(limits = exp(corhmm_bounds), oob = scales::squish)
-    + aes(shape = factor(lwr_bound))
-    + labs(y="rate", x = "")
-    + geom_hline(yintercept =exp(corhmm_mid), lty=2)
-    + geom_hline(yintercept = exp(corhmm_prior), lty=2, col="gray")
-    ## 60 = "<"
-    + scale_shape_manual(values = c(16, 60), guide = "none")
-)
-gg_ci_nowald <- (gg_ci0 %+% dplyr::filter(all_ci, method != "model_pcsc")
-    +  scale_y_log10()
-)
-```
-
-```{r contrast-ci, fig.width=12, fig.height = 6, warning = FALSE, message = FALSE, eval = FALSE}
-method_levs <- c("mcmc_tb", "mcmc_0",
-                 "mcmc_tb_nogainloss",
-                 "full",
-                 "model_pcsc",
-                 "model_pcsc_add",
-                 "model_pcsc_prior")
-method_labels <- c("MCMC + treeblock",
-                   "MCMC (consensus tree)",
-                   "MCMC (no gain/loss priors)",
-                   "MCMC (24-parameter model)",
-                   "MLE",
-                   "MLE (no interactions)",
-                   "MLE (regularized)")
-                   
-all_contr_ci <- (fix_all_ci(all_contr_ci,
-                            levels = contr_levs)
-    |> filter(!grepl("net", term),
-              !grepl("intercept", term),
-              method != "priorsamp",
-              !is.na(term))
-  |> mutate(across(method, factor, levels =rev(method_levs),
-                   labels = rev(method_labels)))
-)
-## reverse order of levels, *and* guide, so that both are top-to-bottom
-gg_ci1C  <- (gg_ci0 + all_contr_ci
-    + scale_y_log10(limits=c(1e-2, 1e3),
-                    breaks = 10^seq(-2, 3),
-                    labels = function(x) sprintf("%g", x),
-                    oob = scales::squish,
-                    expand = expansion(0,0))
-    + labs(y="hazard ratio", x = "")
-    + geom_hline(yintercept =1, lty=2)
-    + aes(shape = method)
-    + scale_shape_manual(values = c(scales::shape_pal(solid=TRUE)(6),9,10))
-)
-print(gg_ci1C + annotate("rect",
-                         ymin = 0.02,
-                         ymax = 50,
-                         xmin = 4.5,
-                         xmax = 5.5,
-                         fill = NA, colour = "darkred",
-                         linewidth = 1.5)
-      )
-```
 
 ## effects of parental care on AG gain
 
@@ -621,15 +418,27 @@ print(gg_ci1C + annotate("rect",
 
 ## sensitivity: conclusions
 
-* **important**:
-   * regularization/priors
-   * using the full tree (tree block/imputation)
-   * fixing rates of parental-care/spawning-mode evolution  
+:::: {.columns .widecols}
+
+::: {.column width="47%"}
+**sensitive**:
+
+* regularization/priors
+* using the full tree (tree block/imputation)
+* fixing transition rates for parental care and spawning mode
 (12- vs 24-parameter model)
-* **unimportant**:
-   * Bayes vs frequentist
-   * sampling vs optimization
-   * gain/loss priors
+:::
+
+::: {.column .fragment width="47%"}
+**insensitive**:
+
+* Bayesian vs frequentist
+* sampling vs optimization
+* gain/loss priors
+* including interactions
+:::
+
+::::
 
 <!--
 ## computational improvements
@@ -643,18 +452,25 @@ print(gg_ci1C + annotate("rect",
     * single ML optimization: **3.3 seconds**
 -->
 
-## more on priors
+## (most) people don't like priors
 
-* people don't like priors
-    * hard to think about/interpret
-    * worries about subjectivity
-    * "I'll just use an uninformative prior"  :rotating_light: :rotating_light: :rotating_light:
+* hard to think about/interpret
+* worries about subjectivity
 
-## digression: BayesTraits [@meadeBayesTraitsV52025]
+→ "I'll just use an uninformative prior"  :rotating_light: :rotating_light: :rotating_light:
 
-* dominant tool for discrete-trait analysis
-* of 242 papers (2016-2026), 57% Bayesian/43% maximum likelihood
-* of Bayesian: 61% use **reversible-jump MCMC** [@pagel_bayesian_2006]
+## digression: BayesTraits
+
+```{r lit-review, include = FALSE}
+## literature-survey counts, from lit_review.R (see Makefile)
+lr <- readRDS("lit_review.rds")
+pct <- \(x) sprintf("%.0f%%", 100 * x)
+```
+
+* dominant tool for discrete-trait analysis  [@meadeBayesTraitsV52025]
+* of `r lr$n_total` papers analyzing correlated evolution (`r lr$years[1]`-`r lr$years[2]`),
+`r pct(lr$frac_bayes)` Bayesian/`r pct(lr$frac_ml)` maximum likelihood
+* of Bayesian analyses: at least `r pct(lr$frac_rj)` use **reversible-jump MCMC** [@pagel_bayesian_2006]
     * classifies groups of rates as all-equal or zero
     * convenient for discrete hypothesis testing
 
@@ -676,10 +492,11 @@ print(gg_ci1C + annotate("rect",
 
 ## conclusions
 
-* powerful statistical models can be tricky
-* priors often matter because even 'big data' are limited
-* male care encourages gain of accessory glands;  
-pair spawning may discourage it
+* powerful statistical models can be tricky!
+* priors matter: even 'big data' contain limited information  
+(constrained e.g. by phenotyping, clade size, trait frequency)
+    * reversible-jump MCMC priors provide a (weird) alternative route to parsimony
+* in ray-finned fish, male care encourages gain of accessory glands; group spawning may *discourage* it
 
 ## source
 
@@ -687,7 +504,9 @@ https://github.com/eckert/accessoryglands
 
 ```{r qrcode, out.width = "90%"}
 library("qrcode")
-plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_Jyväskylä`.html"))
+## percent-encoded (pure ASCII), so scanners don't have to guess the
+## character encoding of "ä" (qrcode encodes non-ASCII as Latin-1 without ECI)
+plot(qr_code("https://www.math.mcmaster.ca/bolker/misc/AG_Jyv%C3%A4skyl%C3%A4.html"))
 ```
 
 ## tree block construction
