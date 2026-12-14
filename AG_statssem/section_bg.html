@@ -1,0 +1,17 @@
+<script>
+/* full-screen background colour for the level-1 (section) slides of AG_Jyväskylä.qmd.
+   CSS on the slide only colours its content box: reveal.js draws full-screen
+   backgrounds in a separate layer, from each slide's data-background-color */
+(function () {
+  var colour = "#55bbff";
+  document.querySelectorAll(".reveal .slides section.level1").forEach(function (s) {
+    if (!s.hasAttribute("data-background-color")) {
+      s.setAttribute("data-background-color", colour);
+    }
+  });
+  /* if reveal.js has already started, rebuild its background layer */
+  if (window.Reveal && typeof Reveal.isReady === "function" && Reveal.isReady()) {
+    Reveal.sync();
+  }
+})();
+</script>

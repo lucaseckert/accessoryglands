@@ -6,6 +6,7 @@ format:
     preview-links: auto
     embed-resources: true
     css: talk.css
+    include-after-body: section_bg.html
 from: markdown+emoji
 bibliography: corHMM.bib
 csl: reflist2.csl
@@ -76,7 +77,7 @@ fix_all_ci <- function(x, levels = NULL, labels = levels) {
 }
 ```
 
-## Acknowledgments
+## acknowledgments
 
 <!-- TeX macros, in a hidden block so that they don't make a slide of their own -->
 ::: {.hidden}
@@ -90,9 +91,9 @@ $$
 * NSERC ($$$)
 * Lucas Eckert, Sigal Balshine, Jess Miller, John Fitzpatrick, Haoyu (Alan) Ji
 
-# The evolutionary problem
+# the evolutionary problem
 
-## Correlated traits
+## evolution of correlated traits
 
 * How do we analyze correlations in structured data?
 * ... specifically, **phylogenetic** (tree) data?
@@ -287,7 +288,7 @@ plot_prune(5)
 * compute a likelihood, given a prior for states at the root node (equal? based on outgroup?)
 * now apply your favourite optimization [frequentist] or sampling [Bayesian] algorithm ...
 
-## Likelihood ratio tests
+## likelihood ratio tests
 
 * via `corHMM` package  
 [@beaulieu_hidden_2014; @corHMM]
@@ -507,11 +508,13 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 ![](pix/mcmc_pairs_tb_small.png)
 -->
 
-## Results: effects on AG gain
+# back to biology for a bit
+
+## results: effects on AG gain
 
 <img src = "pix/results_contrasts.png" class="bigfig" height="605">
 
-## Sensitivity analyses
+## sensitivity analyses
 
 * full 24-parameter model
 * known phylogeny only (no treeblock)
@@ -612,7 +615,7 @@ print(gg_ci1C + annotate("rect",
       )
 ```
 
-## Effects of parental care on AG gain
+## effects of parental care on AG gain
 
 <img src = "pix/sensitivity_refit_zoom.png" width="100%">
 
@@ -647,7 +650,7 @@ print(gg_ci1C + annotate("rect",
     * worries about subjectivity
     * "I'll just use an uninformative prior"  :rotating_light: :rotating_light: :rotating_light:
 
-## digression: BayesTraits
+## digression: BayesTraits [@meadeBayesTraitsV52025]
 
 * dominant tool for discrete-trait analysis
 * of 242 papers (2016-2026), 57% Bayesian/43% maximum likelihood
@@ -671,7 +674,13 @@ print(gg_ci1C + annotate("rect",
 
 <img src = "pix/rtmb_ag_counts.png" class="bigfig" height="605">
 
-## Source
+## conclusions
+
+* powerful statistical models can be tricky
+* priors often matter because even 'big data' are limited
+* male care encourages gain of accessory glands; group spawning may discourage it
+
+## source
 
 https://github.com/eckert/accessoryglands
 

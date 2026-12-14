@@ -7,7 +7,7 @@ ALL: AG_Jyväskylä.html
 AG_%.html: AG_%.qmd corHMM.bib reflist2.csl
 	quarto render $<
 
-AG_Jyväskylä.html: talk.css
+AG_Jyväskylä.html: talk.css section_bg.html
 
 ## corHMM.bib is a committed copy of the master in corHMM_RTMB_paper;
 ## refresh it when the master is available (otherwise use the copy as is)

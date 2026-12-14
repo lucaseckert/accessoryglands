@@ -154,11 +154,14 @@
                <text macro="archive"/>
             </else-if>
          </choose>
-         <text variable="DOI" prefix="doi:"/>
+         <!-- the DOI if there is one, otherwise the URL -->
          <choose>
-            <if type="legal_case" match="none">
-               <text variable="URL"/>
+            <if variable="DOI">
+               <text variable="DOI" prefix="doi:"/>
             </if>
+            <else-if type="legal_case" match="none">
+               <text variable="URL"/>
+            </else-if>
          </choose>
       </group>
    </macro>
