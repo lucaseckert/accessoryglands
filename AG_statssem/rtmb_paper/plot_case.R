@@ -1,5 +1,6 @@
 ## adapted from corHMM_RTMB_paper/empirical/plot_case.R (edit there first):
-## local paths; --out=<file.png> writes only that PNG
+## local paths; --out=<file.png> writes only that PNG; --width=<in> sets the
+## figure width (default 8 in per column)
 ## Prior and posterior distributions of the contrasts of an empirical case
 ## (run_case() in empirical/R/case.R: e.g. empirical/primates.R), as rate
 ## ratios on a log scale: for each Bayesian method, dodged hybrid violins
@@ -213,7 +214,7 @@ if (length(contrasts) > 1) {
   gg <- gg + facet_wrap(~ contrast, ncol = n_col, dir = "v",
                         labeller = as_labeller(contrast_labels))
 }
-width <- 8 * n_col
+width <- as.numeric(opt_arg("width", 8 * n_col))
 ## lines of footnote text (0 without them)
 n_foot <- if (add_footnotes) length(masses) + 3 else 0
 height <- if (length(contrasts) == 1) 6 else 1.5 + 4.5 * n_row + 0.15 * n_foot

@@ -7,6 +7,8 @@ ALL: AG_Jyväskylä.html
 AG_%.html: AG_%.qmd corHMM.bib reflist2.csl
 	quarto render $<
 
+AG_Jyväskylä.html: talk.css
+
 ## corHMM.bib is a committed copy of the master in corHMM_RTMB_paper;
 ## refresh it when the master is available (otherwise use the copy as is)
 MASTER_BIB = $(wildcard $(HOME)/projects/corHMM_RTMB_paper/corHMM.bib)
@@ -58,15 +60,17 @@ endif
 pix/rtmb_prior_rates.png: $(RP)/hyperprior_plot.R $(RP)/results/hyperprior.rda \
 		$(RP)/empirical/R/geom_violin_hybrid.R
 	Rscript $< $@
-pix/rtmb_ag_contrasts.png: $(RP)/plot_case.R $(RP)/empirical/R/methods.R \
+## one contrast per plot (Fig. 5 has both, as two panels): % is ag_gain_care
+## (effect of male care) or ag_gain_spawning (effect of group spawning)
+pix/rtmb_%.png: $(RP)/plot_case.R $(RP)/empirical/R/methods.R \
 		$(RP)/empirical/R/geom_violin_hybrid.R $(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv
-	Rscript $< $(RP_AG)/draws.rds --contrasts=ag_gain_care,ag_gain_spawning \
-		--one-sampler --aspect=1 --out=$@
+	Rscript $< $(RP_AG)/draws.rds --contrasts=$* --one-sampler --aspect=1 --width=10 --out=$@
 pix/rtmb_ag_counts.png: $(RP)/plot_counts.R $(RP)/empirical/R/methods.R \
 		$(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv $(RP_AG)/transition_counts/maps.rds
 	Rscript $< $@
 
-AG_Jyväskylä.html: pix/rtmb_prior_rates.png pix/rtmb_ag_contrasts.png pix/rtmb_ag_counts.png
+AG_Jyväskylä.html: pix/rtmb_prior_rates.png pix/rtmb_ag_gain_care.png pix/rtmb_ag_gain_spawning.png \
+	pix/rtmb_ag_counts.png
 
 AG_csesem.html: AG_csesem.rmd ../corHMM.bib
 	Rscript -e 'rmarkdown::render("AG_csesem.rmd")'

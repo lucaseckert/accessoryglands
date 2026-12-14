@@ -1,7 +1,7 @@
 
-* describe default prior choices
 * info from lit review
-* cleanup
+* mention/discuss RJMCMC
+* conclusions
 
 ## old
 

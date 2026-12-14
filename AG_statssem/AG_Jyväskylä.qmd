@@ -5,6 +5,8 @@ format:
     slide-number: true
     preview-links: auto
     embed-resources: true
+    css: talk.css
+from: markdown+emoji
 bibliography: corHMM.bib
 csl: reflist2.csl
 ---
@@ -74,42 +76,16 @@ fix_all_ci <- function(x, levels = NULL, labels = levels) {
 }
 ```
 
-<!-- 
-apa.csl is a slightly hacked version of APA 
-  (modified for "et al" after 2 authors in text)
--->
-<!-- .refs is style for reference page (small text) -->
-<style>
-.refs {
-   font-size: 14px;
-}
-h2 { 
- color: #3399ff;		
-}
-h3 { 
- color: #3399ff;		
-}
-.title-slide {
-   background-color: #55bbff;
-}
-<!-- https://stackoverflow.com/questions/50378349/force-column-break-in-rmarkdown-ioslides-columns-2-layout -->
-.forceBreak { -webkit-column-break-after: always; break-after: column; }
-</style>
-<!--    content: url(https://i.creativecommons.org/l/by-sa/4.0/88x31.png)
->
-<!-- Limit image width and height -->
-<style type="text/css">
-img {     
-  max-height: 560px;     
-  max-width: 800px; 
-}
-</style>
+## Acknowledgments
 
+<!-- TeX macros, in a hidden block so that they don't make a slide of their own -->
+::: {.hidden}
+$$
 \newcommand{\P}{\mathbf P}
 \newcommand{\Q}{\mathbf Q}
 \newcommand{\pr}{\textrm{Prob}}
-
-## Acknowledgments
+$$
+:::
 
 * NSERC ($$$)
 * Lucas Eckert, Sigal Balshine, Jess Miller, John Fitzpatrick, Haoyu (Alan) Ji
@@ -383,9 +359,10 @@ gg_rate_violins <- ggplot(rjdat, aes(x = min_val + value, y = rate)) +
   geom_vline(xintercept = 1.0, lty = 2)
 print(gg_rate_violins)
 ```
-
-## possible approaches
 -->
+
+## alternative approaches
+
 
 ```{r statstab, echo = FALSE}
 ## n.b. this a TAB-SEPARATED text
@@ -426,7 +403,9 @@ Continuous/quantitative      MLE etc. + confidence intervals        posterior me
 
 * instead of "reject $H_0$ that rates are independent of states"
 * $\to$ **how much** do traits affect rates?
-
+* estimate **contrasts**
+    * difference between (e.g.) rate of ag gain in lineages with/without male parental care
+    * translates to a *rate ratio*
 <!--
 ## set up contrasts
 
@@ -489,15 +468,15 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 
 ## Bayesian estimation
 
-* assume independence of spawning, parental care transitions  
+* assume spawning, parental care transitions occur at a constant rate  
 (24 $\to$ 12 distinct rates)
-* compute log-likelihoods by methods described above
-* decide on priors
 <!--
 * Metropolis-Hastings sampling with adaptive MVN candidate distribution [@vihola_robust_2012]
 -->
 * random sampling over **tree block** (imputed phylogeny)
 * Markov chain Monte Carlo sampling
+* what about priors?
+
 
 ## priors
 
@@ -506,7 +485,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 * set "reasonable" lower/upper bounds for rates
    * e.g. on numbers of transitions over the full tree
    * map these to Normal priors on rates
-* can also include information about gain/loss ratio
+* also include information about gain/loss ratio
 
 <!--
 ## MCMC diagnostics/params
@@ -653,13 +632,24 @@ print(gg_ci1C + annotate("rect",
     * single ML optimization: **3.3 seconds**
 -->
 
-## priors on the fish tree
+## more on priors
+
+* people don't like priors
+    * hard to think about/interpret
+    * worries about subjectivity
+    * "I'll just use an uninformative prior"  :rotating_light: :rotating_light: :rotating_light:
+
+## some prior choices
 
 <img src = "pix/rtmb_prior_rates.png" height="550">
 
-## accessory gland contrasts (RTMB-HMC)
+## accessory gland contrasts (RTMB-HMC): male care
 
-<img src = "pix/rtmb_ag_contrasts.png" height="550">
+<img src = "pix/rtmb_ag_gain_care.png" height="550">
+
+## accessory gland contrasts (RTMB-HMC): group spawning
+
+<img src = "pix/rtmb_ag_gain_spawning.png" height="550">
 
 ## gains and losses of accessory glands
 

@@ -1,0 +1,26 @@
+/* styles for AG_Jyväskylä.qmd */
+
+/* .refs is style for reference page (small text) */
+.refs {
+   font-size: 14px;
+}
+h2 {
+ color: #3399ff;
+}
+h3 {
+ color: #3399ff;
+}
+.title-slide {
+   background-color: #55bbff;
+}
+/* https://stackoverflow.com/questions/50378349/force-column-break-in-rmarkdown-ioslides-columns-2-layout */
+.forceBreak { -webkit-column-break-after: always; break-after: column; }
+
+/* (unused) licence badge:
+   content: url(https://i.creativecommons.org/l/by-sa/4.0/88x31.png) */
+
+/* limit image width and height */
+img {
+  max-height: 560px;
+  max-width: 800px;
+}
