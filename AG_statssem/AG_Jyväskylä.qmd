@@ -177,7 +177,7 @@ pander::pander(tt2)
 * continuous-time, discrete-state Markov process
 * 8 states (3 binary traits, 2 × 2 × 2)
 * rates defined as **hazards**:  
-evolutionary rates (gain/loss) of trait $A$ given states of traits $B$ and $C$
+evolutionary rates (gain/loss) of trait *A* given states of traits *B* and *C*
 
 ## flow diagram
 
@@ -233,7 +233,13 @@ plot_prune <- function(i) {
     digits = 3,
     box_gap_x = 0,
     box_width_x = 0.3,
-    highlight.nodes = hn
+    highlight.nodes = hn,
+    ## widen x limits so the outermost tip boxes (half-width 0.45) fit
+    plot_args = list(direction = "upwards",
+                     type = "cladogram",
+                     label.offset = 0.01,
+                     show.tip.label = TRUE,
+                     x.lim = c(0.5, Ntip(tr_harmon) + 0.5))
   )
   nnode <- length(tips_harmon)
   labs <- sprintf("%s = %s", tr_harmon$tip.label, tips_harmon)
@@ -295,9 +301,9 @@ plot_prune(5)
 ## can we do better inference?
 
 * pairwise comparisons are unsatisfying
-* e.g. "the interaction term ($p=0.97$) and the combined effect of sperm competition and the pc × sc interaction ($p=0.07$) are non-significant, all other effects are significant"
+* e.g. "the interaction term [($p=$ 0.97)]{style="white-space: nowrap;"} and the combined effect of sperm competition and the pc × sc interaction [($p=$ 0.07)]{style="white-space: nowrap;"} are non-significant, all other effects are significant"
 
-## rank by AIC/BIC
+## rank by AIC/BIC?
 
 ```{r ictab}
 ## refitted models (best of native/formula fits, from lrt_refit.R);
@@ -368,8 +374,8 @@ print(gg_rate_violins)
 ## n.b. this a TAB-SEPARATED text
 statstab <- read.delim(header=TRUE, row.names = 1, text =
 "	Frequentist	Bayesian
-Discrete/qualitative (hypothesis testing)	NHST; AIC etc. (stats textbooks; @burnhamModel2004)	Bayes factors; B. indices of significance [@makowskiIndices2019]
-Continuous/quantitative (estimation w/ uncertainty)	MLEs + CIs ('New Statistics', @cummingIntroduction2017)	posterior means + credible intervals
+Discrete/qualitative (hypothesis testing)	NHST; AIC etc. (textbooks; @burnhamModel2004)	Bayes factors; B. indices of significance [@makowskiIndices2019]
+Continuous/quantitative (estimation w/ uncertainty)	maximum likelihood + CIs [@cummingIntroduction2017]	posterior means + credible intervals
 ")
 pander::pander(statstab, split.tables = Inf, justify = "left")
 ```
@@ -385,7 +391,7 @@ Discrete/qualitative         null-hypothesis significance           Bayes factor
                              Burnham and Anderson 2002)
 
 Continuous/quantitative      MLE etc. + confidence intervals        posterior means/medians +
-(estimation w/ uncertainty)                                         credible intervals
+(estimation with uncertainty)                                         credible intervals
 
 -----------------------------------------------------------------------------------------------------
 -->
@@ -406,6 +412,7 @@ Continuous/quantitative      MLE etc. + confidence intervals        posterior me
 * estimate **contrasts**
     * difference between (e.g.) rate of ag gain in lineages with/without male parental care
     * translates to a *rate ratio*
+
 <!--
 ## set up contrasts
 
@@ -480,12 +487,11 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 
 ## priors
 
-* form of **regularization**
-* informative but neutral
+* we use informative but neutral priors [@bannerUseBayesianPriors2020]
 * set "reasonable" lower/upper bounds for rates
    * e.g. on numbers of transitions over the full tree
    * map these to Normal priors on rates
-* also include information about gain/loss ratio
+* also set priors on gain/loss ratio
 
 <!--
 ## MCMC diagnostics/params
@@ -501,7 +507,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 ![](pix/mcmc_pairs_tb_small.png)
 -->
 
-## MCMC results
+## Results
 
 ![](pix/fig2.png)
 
