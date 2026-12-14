@@ -50,7 +50,8 @@ RTMB_PAPER = $(HOME)/projects/corHMM_RTMB_paper
 RP = rtmb_paper
 RP_AG = $(RP)/results/accessory_glands
 RP_INPUTS = $(RP)/results/hyperprior.rda \
-	$(addprefix $(RP_AG)/, draws.rds diagnostics.csv transition_counts/maps.rds) \
+	$(addprefix $(RP_AG)/, draws.rds diagnostics.csv transition_counts/maps.rds \
+	  fits/rj_prior_draws.rds) \
 	$(RP)/empirical/R/methods.R $(RP)/empirical/R/geom_violin_hybrid.R
 ifneq ($(wildcard $(RTMB_PAPER)/manuscript.qmd),)
 $(RP_INPUTS): $(RP)/%: $(RTMB_PAPER)/%
@@ -58,6 +59,7 @@ $(RP_INPUTS): $(RP)/%: $(RTMB_PAPER)/%
 endif
 
 pix/rtmb_prior_rates.png: $(RP)/hyperprior_plot.R $(RP)/results/hyperprior.rda \
+		$(RP_AG)/fits/rj_prior_draws.rds ../data/treeBlock.rds \
 		$(RP)/empirical/R/geom_violin_hybrid.R
 	Rscript $< $@
 ## one contrast per plot (Fig. 5 has both, as two panels): % is ag_gain_care

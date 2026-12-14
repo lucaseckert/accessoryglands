@@ -11,9 +11,26 @@ source(rp("empirical", "R", "methods.R"))
 
 ## rate_prior_df, prior_families, okabe_ito, pzero
 load(rp("results", "hyperprior.rda"))
-## talk only: omit the 8-rate version of the RJ prior
-rate_prior_df <- subset(rate_prior_df,
-                        !(grepl("RJ", family) & variant == "8 rates"))
+## talk only: the RJ prior of the 12-parameter model actually fitted (the
+## case pipeline's flat-likelihood draws, with BayesTraits' restrictions),
+## instead of hyperprior.R's 8- and 24-rate versions. One free rate from each
+## of the 12 groups of restricted rates; expected changes = rate x total
+## branch length of the first tree of the tree block, as in hyperprior.R
+rj12 <- readRDS(rp("results", "accessory_glands", "fits", "rj_prior_draws.rds"))
+rj12_free <- c("q15", "q26", "q37", "q48", "q51", "q62", "q73", "q84",
+               "q12", "q13", "q21", "q31")
+rj12_q <- unlist(rj12[rj12_free], use.names = FALSE)
+tree_len <- sum(readRDS(here::here("data", "treeBlock.rds"))[[1]]$edge.length)
+rj_family <- grep("RJ", levels(rate_prior_df$family), value = TRUE)
+rate_prior_df <- subset(rate_prior_df, family != rj_family)
+rate_prior_df$variant <- factor(rate_prior_df$variant,
+                                levels = c(levels(rate_prior_df$variant), "12 parameters"))
+rate_prior_df <- rbind(rate_prior_df,
+                       data.frame(family = factor(rj_family, levels = levels(rate_prior_df$family)),
+                                  variant = factor("12 parameters", levels = levels(rate_prior_df$variant)),
+                                  shade = factor("dark", levels = levels(rate_prior_df$shade)),
+                                  m = rj12_q * tree_len))
+pzero <- c("12 parameters" = mean(rj12_q == 0))
 ## talk only: priors in the same order as the contrast and count figures
 rate_prior_df$family <- factor(rate_prior_df$family,
                                levels = prior_families[c(5, 6, 1, 2, 3, 4)])
