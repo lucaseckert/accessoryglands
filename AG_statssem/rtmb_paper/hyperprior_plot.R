@@ -6,9 +6,28 @@ library(ggplot2); theme_set(theme_bw())
 rp <- function(...) here::here("AG_statssem", "rtmb_paper", ...)
 out_file <- commandArgs(trailingOnly = TRUE)[1]
 source(rp("empirical", "R", "geom_violin_hybrid.R"))
+## prior_colour(): the colours of the contrast and count figures
+source(rp("empirical", "R", "methods.R"))
 
 ## rate_prior_df, prior_families, okabe_ito, pzero
 load(rp("results", "hyperprior.rda"))
+## talk only: omit the 8-rate version of the RJ prior
+rate_prior_df <- subset(rate_prior_df,
+                        !(grepl("RJ", family) & variant == "8 rates"))
+## talk only: priors in the same order as the contrast and count figures
+rate_prior_df$family <- factor(rate_prior_df$family,
+                               levels = prior_families[c(5, 6, 1, 2, 3, 4)])
+## talk only: colours and labels as in the contrast and count figures, by
+## prior name (std_priors in methods.R); the wide Eckert et al. prior is grey
+std_name <- setNames(c("U(0, 100)", "Exp(mean 10)", "hyperprior", "RJ hyperprior",
+                       "Eckert et al.", "May & Moore"), prior_families)
+rate_prior_df$col_key <- ifelse(rate_prior_df$variant == "wide", "Eckert et al., wide",
+                                std_name[as.character(rate_prior_df$family)])
+col_keys <- unique(rate_prior_df$col_key)
+key_cols <- setNames(prior_colour(col_keys), col_keys)
+family_labels <- setNames(c("Uniform(0, 100)", "Exp(mean 10)", "Gamma +\nhyperprior",
+                            "reversible jump +\nGamma hyperprior", "Eckert et al.",
+                            "May & Moore"), prior_families)
 
 ## dark = Okabe-Ito colour; light = same hue, lower chroma and higher luminance
 shade_cols <- c(setNames(okabe_ito, paste(prior_families, "dark")),
@@ -45,13 +64,15 @@ variant_df <- unique(rate_prior_df[rate_prior_df$variant != "", c("family", "var
 ## P(q=0) labels at the bottom of the RJ violins
 pzero_df <- subset(variant_df, variant %in% names(pzero)) |>
   transform(label = sprintf("P(q=0)\n= %.2f", pzero[as.character(variant)]))
+## talk only: only one RJ variant is shown, so it needs no label above it
+variant_df <- subset(variant_df, !(variant %in% names(pzero)))
 below_df <- rbind(below_df[c("family", "variant", "label", "grp")],
                   pzero_df[c("family", "variant", "label", "grp")])
 
 dodge <- position_dodge(width = 0.9)
 
 gg_rate_priors_0 <- ggplot(rate_prior_df,
-                         aes(family, m, fill = fill_key, colour = family, group = grp)) +
+                         aes(family, m, fill = col_key, colour = col_key, group = grp)) +
   geom_violin_hybrid(discrete = m_low, position = dodge, scale = "width", width = 0.9,
                      alpha = 0.8, linewidth = 0.3) +
   ## medians (of all draws, including the point masses)
@@ -65,9 +86,9 @@ gg_rate_priors_0 <- ggplot(rate_prior_df,
   geom_text(data = below_df, aes(family, y = m_lims[1], label = label, group = grp),
             vjust = -0.1, size = 2.6, lineheight = 0.85, colour = "black",
             position = dodge, inherit.aes = FALSE) +
-  scale_fill_manual(values = shade_cols, guide = "none") +
-  scale_colour_manual(values = setNames(colorspace::darken(okabe_ito, 0.2),
-                                        prior_families), guide = "none") +
+  scale_fill_manual(values = key_cols, guide = "none") +
+  scale_colour_manual(values = colorspace::darken(key_cols, 0.2), guide = "none") +
+  scale_x_discrete(labels = family_labels) +
   labs(x = NULL, y = "expected number of changes\non the tree") +
     theme(panel.grid.minor = element_blank())
 

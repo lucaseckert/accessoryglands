@@ -66,7 +66,8 @@ if (!is.null(ct <- opt_arg("contrasts"))) {
 }
 contrast_labels <- d$contrast_labels[contrasts]
 ## ML rows (intervals only) above the Bayesian methods
-ml_methods <- unique(d$ml$method)
+## (talk only: the Wald intervals are left out)
+ml_methods <- setdiff(unique(d$ml$method), "ML Wald")
 method_levels <- rev(c(ml_methods, methods))
 ## methods whose chains failed the convergence criteria are flagged in their
 ## axis label and drawn with dashed outlines
@@ -84,6 +85,14 @@ method_labels <- paste0(sub("-(eigen|expm|auto)", "", method_levels), div_stars[
                         ifelse(method_levels %in% names(converged)[!converged],
                                "\n(not converged)", ""))
 names(method_labels) <- method_levels
+method_labels[names(method_labels) == "ML profile"] <- "maximum likelihood"
+## talk only: label by prior, without the software/sampler
+## ("RTMB-HMC (Eckert et al.) *" -> "Eckert et al. *")
+method_labels <- sub("^(RTMB-HMC|BayesTraits) \\((.*)\\)( \\*+)?", "\\2\\3", method_labels,
+                     perl = TRUE)
+method_labels <- sub("^hyperprior", "Gamma + hyperprior", method_labels)
+method_labels <- sub("^U\\(", "Uniform(", method_labels)
+method_labels <- sub("^RJ hyperprior", "reversible jump +\nGamma hyperprior", method_labels)
 
 long <- do.call(rbind, lapply(contrasts, function(cn) {
   do.call(rbind, lapply(c("prior", "posterior"), function(type) {
@@ -111,10 +120,16 @@ q <- aggregate(x ~ contrast + method + type, data = long, FUN = quantile,
                probs = c(0.025, 0.5, 0.975), names = FALSE)
 q <- data.frame(q[c("contrast", "method", "type")],
                 setNames(as.data.frame(q$x), c("lo", "mid", "hi")))
-ml <- d$ml[d$ml$contrast %in% contrasts, ]
+ml <- d$ml[d$ml$contrast %in% contrasts & d$ml$method %in% ml_methods, ]
 ml_q <- data.frame(contrast = factor(ml$contrast, levels = contrasts),
                    method = factor(ml$method, levels = method_levels), type = "ML",
                    lo = ml$lower, mid = ml$estimate, hi = ml$upper)
+## ML interval ends beyond the axis limits (while the estimate isn't) get
+## arrows: the interval is unbounded, or at least runs off the plot
+ml_seg <- with(ml_q, rbind(
+  data.frame(contrast, method, mid, end = lo, arrow = lo < edges[1] & mid >= edges[1]),
+  data.frame(contrast, method, mid, end = hi, arrow = hi > edges[2] & mid <= edges[2])))
+ml_seg[c("mid", "end")] <- lapply(ml_seg[c("mid", "end")], \(v) exp(pmin(pmax(v, edges[1]), edges[2])))
 q_all <- rbind(q, ml_q)
 q_all[c("lo", "mid", "hi")] <- lapply(q_all[c("lo", "mid", "hi")], squish)
 q_all$type <- factor(q_all$type, levels = c("posterior", "prior", "ML"))
@@ -183,8 +198,16 @@ gg <- ggplot(viol, aes(method, x)) +
                          group = interaction(method, type)),
                      discrete = point_masses, position = dodge, width = 0.8, scale = "width",
                      linewidth = 0.3) +
-  geom_linerange(data = q_all, aes(y = mid, ymin = lo, ymax = hi, group = type),
+  geom_linerange(data = subset(q_all, type != "ML"),
+                 aes(y = mid, ymin = lo, ymax = hi, group = type),
                  position = dodge, linewidth = 0.5) +
+  ## ML intervals: each half drawn from the estimate outwards, so that
+  ## either end can carry an arrow
+  geom_segment(data = subset(ml_seg, !arrow),
+               aes(x = method, xend = method, y = mid, yend = end), linewidth = 0.5) +
+  geom_segment(data = subset(ml_seg, arrow),
+               aes(x = method, xend = method, y = mid, yend = end), linewidth = 0.5,
+               arrow = arrow(length = unit(0.12, "inches"), type = "closed")) +
   geom_point(data = q_all, aes(y = mid, group = type, shape = type), position = dodge,
              size = 1.6, fill = "white") +
   geom_label(data = p_pos, aes(x = slot, y = exp(p_pos_at), label = label, colour = method),
@@ -200,8 +223,8 @@ gg <- ggplot(viol, aes(method, x)) +
   guides(alpha = guide_legend(override.aes = list(fill = "grey30", colour = NA))) +
   scale_y_log10(breaks = ratio_breaks, labels = ratio_labels) +
   coord_flip(ylim = exp(ylim)) +
-  labs(x = NULL, y = paste(if (length(contrasts) == 1) contrast_labels[[1]] else "rate ratio",
-                           "(log scale)"),
+  ## (talk only: the slide title names the contrast)
+  labs(x = NULL, y = "transition rate ratio",
        caption = caption) +
   theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
         legend.position = "top", plot.caption = element_text(hjust = 0, size = 8),

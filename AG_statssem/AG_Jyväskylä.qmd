@@ -99,7 +99,7 @@ $$
 * correlations between **organismal traits**
 * ... specifically, *discrete* traits
 
-## accessory glands
+## accessory glands (AG)
 
 * "organs involved in reproduction but not directly in the production or release of gametes"
 * typically in males, associated with seminal fluid
@@ -410,7 +410,7 @@ Continuous/quantitative      MLE etc. + confidence intervals        posterior me
 * instead of "reject $H_0$ that rates are independent of states"
 * $\to$ **how much** do traits affect rates?
 * estimate **contrasts**
-    * difference between (e.g.) rate of ag gain in lineages with/without male parental care
+    * difference between (e.g.) rate of AG gain in lineages with/without male parental care
     * translates to a *rate ratio*
 
 <!--
@@ -481,7 +481,7 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 * Metropolis-Hastings sampling with adaptive MVN candidate distribution [@vihola_robust_2012]
 -->
 * random sampling over **tree block** (imputed phylogeny)
-* Markov chain Monte Carlo sampling
+* Markov chain Monte Carlo (MCMC) sampling
 * what about priors?
 
 
@@ -507,18 +507,18 @@ pander::pander(cc5, align = "r", split.tables = Inf)
 ![](pix/mcmc_pairs_tb_small.png)
 -->
 
-## Results
+## Results: effects on AG gain
 
-![](pix/fig2.png)
+<img src = "pix/results_contrasts.png" class="bigfig" height="605">
 
-## sensitivity analyses
+## Sensitivity analyses
 
 * full 24-parameter model
 * known phylogeny only (no treeblock)
 * drop gain/loss priors
-* MLE fit
-* MLE fit, additive model
-* MAP (*maximum a posteriori*): MLE fit with priors
+* maximum likelihood (ML) fit
+* ML fit, additive model
+* MAP (*maximum a posteriori*): ML fit + priors
 
 ## sensitivity analyses (results)
 
@@ -612,7 +612,7 @@ print(gg_ci1C + annotate("rect",
       )
 ```
 
-## Effects of parental care on ag gain
+## Effects of parental care on AG gain
 
 <img src = "pix/sensitivity_refit_zoom.png" width="100%">
 
@@ -621,8 +621,10 @@ print(gg_ci1C + annotate("rect",
 * **important**:
    * regularization/priors
    * using the full tree (tree block/imputation)
-   * pretending pc, sc rates are constant (
+   * fixing rates of parental-care/spawning-mode evolution  
+(12- vs 24-parameter model)
 * **unimportant**:
+   * Bayes vs frequentist
    * sampling vs optimization
    * gain/loss priors
 
@@ -645,21 +647,29 @@ print(gg_ci1C + annotate("rect",
     * worries about subjectivity
     * "I'll just use an uninformative prior"  :rotating_light: :rotating_light: :rotating_light:
 
+## digression: BayesTraits
+
+* dominant tool for discrete-trait analysis
+* of 242 papers (2016-2026), 57% Bayesian/43% maximum likelihood
+* of Bayesian: 61% use **reversible-jump MCMC** [@pagel_bayesian_2006]
+    * classifies groups of rates as all-equal or zero
+    * convenient for discrete hypothesis testing
+
 ## some prior choices
 
 <img src = "pix/rtmb_prior_rates.png" height="550">
 
-## accessory gland contrasts (RTMB-HMC): male care
+## AG gain: effects of male care
 
-<img src = "pix/rtmb_ag_gain_care.png" height="550">
+<img src = "pix/rtmb_ag_gain_care.png" class="bigfig" height="605">
 
-## accessory gland contrasts (RTMB-HMC): group spawning
+## AG gain: effects of group spawning
 
-<img src = "pix/rtmb_ag_gain_spawning.png" height="550">
+<img src = "pix/rtmb_ag_gain_spawning.png" class="bigfig" height="605">
 
-## gains and losses of accessory glands
+## total AG gains and losses
 
-<img src = "pix/rtmb_ag_counts.png" height="550">
+<img src = "pix/rtmb_ag_counts.png" class="bigfig" height="605">
 
 ## Source
 

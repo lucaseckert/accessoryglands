@@ -46,7 +46,12 @@ gg <- (ggplot(dd, aes(term, estimate, ymin = lwr, ymax = upr,
     + geom_hline(yintercept = 1, lty = 2)
     + geom_linerange(position = dodge, key_glyph = "path", linewidth = 0.8)
     + geom_point(position = dodge, size = 2.5)
-    + colorspace::scale_colour_discrete_qualitative(breaks = unname(method_levs))
+    ## Okabe-Ito without black and yellow (6 colours), plus a darker yellow
+    ## and a grey for methods 7 and 8
+    + scale_colour_manual(values = setNames(c("#E69F00", "#56B4E9", "#009E73", "#0072B2",
+                                              "#D55E00", "#CC79A7", "#B8A100", "#888888"),
+                                            method_levs),
+                          breaks = unname(method_levs))
     + scale_shape_manual(values = c(scales::shape_pal(solid = TRUE)(6), 9, 10),
                          breaks = unname(method_levs))
     + scale_y_log10(limits = lims, breaks = 10^seq(-2, 3),

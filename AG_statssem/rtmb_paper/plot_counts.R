@@ -53,26 +53,33 @@ log1p10 <- scales::trans_new("log1p10", function(x) log10(1 + x), function(y) 10
 count_breaks <- c(0, 10, 100, 1000, 1e4)
 dodge <- position_dodge(width = 0.8)
 gg <- ggplot(dd, aes(n, prior, group = interaction(prior, direction))) +
+  ## talk only: median numbers of losses (9) and gains (20) from the stochastic
+  ## character mapping in Eckert et al.
+  geom_vline(xintercept = 9, linetype = "dotted", colour = "grey70", linewidth = 0.8) +
+  geom_vline(xintercept = 20, linetype = "dotted", colour = "grey30", linewidth = 0.8) +
   geom_violin(aes(fill = prior, colour = prior, alpha = direction), position = dodge, width = 0.8,
               scale = "width", linewidth = 0.3) +
   geom_linerange(data = summ, aes(x = mid, xmin = lo, xmax = hi), position = dodge,
                  linewidth = 0.5) +
   geom_point(data = summ, aes(x = mid, shape = direction), position = dodge, size = 1.6,
              fill = "white") +
-  ## which sampler each row comes from (right of the largest counts)
-  geom_text(data = samplers, aes(x = 1.5e6, y = prior, label = sampler), inherit.aes = FALSE,
-            hjust = 1, size = 3.2, colour = "grey40") +
-  facet_wrap(~ case) +
+  ## (talk only: no sampler labels and no panel strip)
   scale_x_continuous(trans = log1p10, breaks = count_breaks,
-                     labels = scales::label_comma(), limits = c(0, 1.5e6)) +
+                     labels = scales::label_comma(), limits = c(0, NA)) +
   scale_fill_manual(values = setNames(prior_colour(levels(dd$prior)), levels(dd$prior)),
                     guide = "none") +
   scale_colour_manual(values = setNames(prior_colour(levels(dd$prior)), levels(dd$prior)),
                       guide = "none") +
-  scale_alpha_manual(values = c(loss = 0.25, gain = 0.85), breaks = c("gain", "loss"),
+  scale_alpha_manual(values = c(loss = 0.25, gain = 0.85), breaks = c("loss", "gain"),
                      name = NULL) +
   scale_shape_manual(values = c(loss = 21, gain = 16), guide = "none") +
   guides(alpha = guide_legend(override.aes = list(fill = "grey30", colour = NA))) +
+  ## talk only: prior labels as in the contrast figures (plot_case.R)
+  scale_y_discrete(labels = \(x) {
+    x <- sub("^U\\(", "Uniform(", x)
+    x <- sub("^hyperprior", "Gamma + hyperprior", x)
+    sub("^RJ hyperprior", "reversible jump +\nGamma hyperprior", x)
+  }) +
   labs(x = "number of changes on the tree (log(1 + n) scale)", y = NULL) +
   theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
         legend.position = "top", panel.spacing = grid::unit(0, "pt"))

@@ -69,6 +69,13 @@ pix/rtmb_ag_counts.png: $(RP)/plot_counts.R $(RP)/empirical/R/methods.R \
 		$(RP_AG)/draws.rds $(RP_AG)/diagnostics.csv $(RP_AG)/transition_counts/maps.rds
 	Rscript $< $@
 
+## posterior contrasts of the primary analysis (treeblock, 12-parameter model,
+## gain/loss priors), from the targets store one level up
+pix/results_contrasts.png: results_contrasts_plot.R ../_targets/objects/contr_long_ag_mcmc_tb
+	Rscript $< $@
+
+AG_Jyväskylä.html: pix/results_contrasts.png
+
 AG_Jyväskylä.html: pix/rtmb_prior_rates.png pix/rtmb_ag_gain_care.png pix/rtmb_ag_gain_spawning.png \
 	pix/rtmb_ag_counts.png
 
