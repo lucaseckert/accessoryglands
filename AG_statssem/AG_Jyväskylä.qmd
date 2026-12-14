@@ -678,7 +678,8 @@ print(gg_ci1C + annotate("rect",
 
 * powerful statistical models can be tricky
 * priors often matter because even 'big data' are limited
-* male care encourages gain of accessory glands; group spawning may discourage it
+* male care encourages gain of accessory glands;  
+pair spawning may discourage it
 
 ## source
 
